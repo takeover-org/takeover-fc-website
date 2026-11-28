@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { contact } from "@/content/site";
+import type { Contact } from "@/lib/data";
 
 const ENQUIRY_TYPES = [
   "General",
@@ -16,14 +16,14 @@ const ENQUIRY_TYPES = [
 ] as const;
 
 /** Route each enquiry type to the inbox that should receive it. */
-const routing: Record<string, string> = {
+const routingFor = (contact: Contact): Record<string, string> => ({
   Partnership: contact.partnerships,
   Sponsorship: contact.partnerships,
   Media: contact.media,
   Player: contact.players,
   Coaching: contact.players,
   Volunteer: contact.players,
-};
+});
 
 const fieldClass =
   "w-full rounded-lg border border-cream/15 bg-cream/[0.04] px-4 py-3 text-sm text-cream placeholder:text-cream/30 focus:border-gold-400/60 focus:outline-none";
@@ -40,12 +40,16 @@ const labelClass =
  * backend exists — the markup and validation do not need to change.
  */
 export function ContactForm({
+  contact,
   defaultEnquiry = "General",
   compact = false,
 }: {
+  /** The club's addresses, from Site settings. */
+  contact: Contact;
   defaultEnquiry?: string;
   compact?: boolean;
 }) {
+  const routing = routingFor(contact);
   const [enquiry, setEnquiry] = useState(defaultEnquiry);
   const [sent, setSent] = useState(false);
 

@@ -9,13 +9,8 @@ import {
   Section,
   SectionHeading,
 } from "@/components/ui";
-import {
-  clubStats,
-  partnershipSupports,
-  whyPartner,
-} from "@/content/club";
-import { contact } from "@/content/site";
 import { breadcrumbSchema, pageMetadata } from "@/lib/seo";
+import { getPage, getSettings } from "@/lib/data";
 
 const trail = [
   { label: "Home", href: "/" },
@@ -35,7 +30,10 @@ export const metadata = pageMetadata({
   ],
 });
 
-export default function PartnerWithUsPage() {
+export default async function PartnerWithUsPage() {
+  const { partnershipSupports, whyPartner } = await getPage("partner-with-us");
+  const { clubStats, contact } = await getSettings();
+
   return (
     <>
       <JsonLd data={breadcrumbSchema(trail)} />
@@ -205,7 +203,7 @@ export default function PartnerWithUsPage() {
 
             <Reveal delay={120}>
               <div className="rounded-2xl border border-cream/12 bg-pitch-950/50 p-7 sm:p-9">
-                <ContactForm defaultEnquiry="Partnership" />
+                <ContactForm contact={contact} defaultEnquiry="Partnership" />
               </div>
             </Reveal>
           </div>

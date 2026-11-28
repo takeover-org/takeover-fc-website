@@ -7,6 +7,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { JsonLd } from "@/components/ui";
 import { site } from "@/content/site";
 import { DEFAULT_OG_IMAGE, organizationSchema } from "@/lib/seo";
+import { getSettings } from "@/lib/data";
 
 /* Typography (§7): Inter for body, navigation, buttons, statistics and
    captions; Anton as the condensed athletic display face for hero headlines,
@@ -78,13 +79,13 @@ export const viewport: Viewport = {
   colorScheme: "dark",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en-UG" className={`${inter.variable} ${anton.variable}`}>
       <body className="min-h-screen antialiased">
-        <JsonLd data={organizationSchema()} />
+        <JsonLd data={organizationSchema(await getSettings())} />
         <SiteHeader />
         <main id="main">{children}</main>
         <SiteFooter />

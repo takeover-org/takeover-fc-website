@@ -16,9 +16,9 @@
  * the club provides identified portraits. Set `photo` once you have them.
  */
 
-import type { Player, StaffMember } from "@/lib/types";
+import type { StaticPlayer, StaticStaffMember } from "@/lib/types";
 
-export const players: Player[] = [
+export const players: StaticPlayer[] = [
   /* ------------------------------------------------------------------ *
    * Documented players
    * ------------------------------------------------------------------ */
@@ -293,7 +293,7 @@ export const players: Player[] = [
 ];
 
 /** ⚠️ Every staff record below is placeholder data. Replace before launch. */
-export const staff: StaffMember[] = [
+export const staff: StaticStaffMember[] = [
   {
     slug: "club-chairperson",
     name: "Chairperson",

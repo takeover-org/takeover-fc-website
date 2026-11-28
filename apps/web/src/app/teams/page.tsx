@@ -14,11 +14,10 @@ import {
   Section,
   SectionHeading,
 } from "@/components/ui";
-import { getResults, getUpcomingMatches } from "@/content/matches";
-import { players, staff } from "@/content/people";
-import { teams } from "@/content/teams";
 import { breadcrumbSchema, pageMetadata } from "@/lib/seo";
 import { resultLetter } from "@/lib/utils";
+import { getMatches, getPlayers, getStaff, getTeams, results as pickResults, upcomingMatches as pickUpcoming } from "@/lib/data";
+import { RichText } from "@/components/rich-text";
 
 export const revalidate = 3600;
 
@@ -41,7 +40,12 @@ const resultTone = {
   L: "bg-red-400/12 text-red-300 border-red-400/35",
 } as const;
 
-export default function TeamsPage() {
+export default async function TeamsPage() {
+  const players = await getPlayers();
+  const staff = await getStaff();
+  const teams = await getTeams();
+  const allMatches = await getMatches();
+
   const activeTeams = teams.filter((team) => team.status === "active");
   const plannedTeams = teams.filter((team) => team.status === "planned");
 
@@ -67,8 +71,8 @@ export default function TeamsPage() {
 
       {activeTeams.map((team, teamIndex) => {
         const squad = players.filter((player) => player.team === team.id);
-        const upcoming = getUpcomingMatches().filter((m) => m.team === team.id).slice(0, 2);
-        const recent = getResults().filter((m) => m.team === team.id).slice(0, 4);
+        const upcoming = pickUpcoming(allMatches).filter((m) => m.team === team.id).slice(0, 2);
+        const recent = pickResults(allMatches).filter((m) => m.team === team.id).slice(0, 4);
         const coaches = staff.filter((member) => team.coachSlugs?.includes(member.slug));
 
         return (
@@ -86,11 +90,7 @@ export default function TeamsPage() {
                     {team.name}
                   </h2>
                   <p className="mt-6 text-lg text-cream/75">{team.summary}</p>
-                  <div className="mt-6 space-y-4 text-base leading-relaxed text-cream/60">
-                    {team.description.map((paragraph) => (
-                      <p key={paragraph}>{paragraph}</p>
-                    ))}
-                  </div>
+                  <RichText html={team.descriptionHtml} className="mt-6 space-y-4 text-base leading-relaxed text-cream/60" />
 
                   {/* Recent form */}
                   {recent.length > 0 ? (
@@ -216,11 +216,7 @@ export default function TeamsPage() {
                     {team.name}
                   </h3>
                   <p className="mt-4 text-base text-cream/70">{team.summary}</p>
-                  <div className="mt-4 space-y-3 text-sm leading-relaxed text-cream/55">
-                    {team.description.map((paragraph) => (
-                      <p key={paragraph}>{paragraph}</p>
-                    ))}
-                  </div>
+                  <RichText html={team.descriptionHtml} className="mt-4 space-y-3 text-sm leading-relaxed text-cream/55" />
                   <div className="mt-8">
                     <Cta
                       href={team.id === "girls" ? "/girls-football" : "/academy"}

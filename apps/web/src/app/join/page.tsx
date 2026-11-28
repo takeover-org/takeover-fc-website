@@ -8,8 +8,8 @@ import {
   Section,
   SectionHeading,
 } from "@/components/ui";
-import { joinOptions } from "@/content/club";
 import { breadcrumbSchema, pageMetadata } from "@/lib/seo";
+import { getPage , getSettings } from "@/lib/data";
 
 const trail = [
   { label: "Home", href: "/" },
@@ -29,7 +29,10 @@ export const metadata = pageMetadata({
   ],
 });
 
-export default function JoinPage() {
+export default async function JoinPage() {
+  const { contact } = await getSettings();
+  const { joinOptions } = await getPage("join");
+
   return (
     <>
       <JsonLd data={breadcrumbSchema(trail)} />
@@ -183,7 +186,7 @@ export default function JoinPage() {
 
             <Reveal delay={120}>
               <div className="rounded-2xl border border-cream/12 bg-pitch-950/50 p-7 sm:p-9">
-                <ContactForm defaultEnquiry="Player" />
+                <ContactForm contact={contact} defaultEnquiry="Player" />
               </div>
             </Reveal>
           </div>

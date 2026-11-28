@@ -13,18 +13,14 @@ import {
   Section,
   TakeoverLine,
 } from "@/components/ui";
-import {
-  articles,
-  getArticle,
-  getReadingTime,
-  getRelatedArticles,
-} from "@/content/news";
+import { RichText } from "@/components/rich-text";
+import { getArticle, getArticles, relatedArticles } from "@/lib/data";
 import { site } from "@/content/site";
 import { articleSchema, breadcrumbSchema, pageMetadata } from "@/lib/seo";
 import { formatDate } from "@/lib/utils";
 
-export function generateStaticParams() {
-  return articles.map((article) => ({ slug: article.slug }));
+export async function generateStaticParams() {
+  return (await getArticles()).map((article) => ({ slug: article.slug }));
 }
 
 export async function generateMetadata({
@@ -33,7 +29,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const article = getArticle(slug);
+  const article = await getArticle(slug);
   if (!article) return {};
 
   return pageMetadata({
@@ -53,11 +49,11 @@ export default async function ArticlePage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const article = getArticle(slug);
+  const article = await getArticle(slug);
   if (!article) notFound();
 
-  const related = getRelatedArticles(article.slug, 3);
-  const readingTime = getReadingTime(article);
+  const related = relatedArticles(await getArticles(), article.slug, 3);
+  const readingTime = article.readingTime;
 
   const trail = [
     { label: "Home", href: "/" },
@@ -130,32 +126,10 @@ export default async function ArticlePage({
       {/* --- Body --------------------------------------------------------- */}
       <Section className="bg-pitch-950">
         <Container width="narrow">
-          <div className="space-y-6">
-            {article.body.map((block) =>
-              block.startsWith("## ") ? (
-                <h2
-                  key={block}
-                  className="display pt-6 text-2xl text-cream sm:text-3xl"
-                >
-                  {block.slice(3)}
-                </h2>
-              ) : block.startsWith("⚠️") ? (
-                <p
-                  key={block}
-                  className="rounded-xl border border-gold-400/30 bg-gold-400/[0.07] px-5 py-4 text-sm leading-relaxed text-gold-200"
-                >
-                  {block}
-                </p>
-              ) : (
-                <p
-                  key={block}
-                  className="text-lg leading-[1.75] text-cream/78"
-                >
-                  {block}
-                </p>
-              ),
-            )}
-          </div>
+          <RichText
+            html={article.bodyHtml}
+            className="space-y-6 text-lg leading-[1.75] text-cream/78"
+          />
 
           {/* Tags */}
           {article.tags.length > 0 ? (

@@ -1,11 +1,10 @@
 import type { MetadataRoute } from "next";
-import { matches } from "@/content/matches";
-import { articles } from "@/content/news";
-import { players } from "@/content/people";
+import { getArticles, getMatches, getPlayers } from "@/lib/data";
 import { site } from "@/content/site";
 
 /** XML sitemap — master plan §53. */
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const [players, articles, matches] = await Promise.all([getPlayers(), getArticles(), getMatches()]);
   const url = (path: string) => new URL(path, site.url).toString();
   const now = new Date();
 

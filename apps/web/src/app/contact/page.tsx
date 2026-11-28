@@ -7,8 +7,8 @@ import {
   Section,
   SectionHeading,
 } from "@/components/ui";
-import { contact, site, socials } from "@/content/site";
-import { breadcrumbSchema, pageMetadata } from "@/lib/seo";
+import { site } from "@/content/site";import { breadcrumbSchema, pageMetadata } from "@/lib/seo";
+import { getSettings , type Contact } from "@/lib/data";
 
 const trail = [
   { label: "Home", href: "/" },
@@ -23,7 +23,8 @@ export const metadata = pageMetadata({
   keywords: ["contact Takeover FC", "football club contact Kampala"],
 });
 
-const channels = [
+/** Built per request: the addresses come from Site settings. */
+const channelsFor = (contact: Contact) => [
   {
     label: "General enquiries",
     value: contact.general,
@@ -46,7 +47,9 @@ const channels = [
   },
 ];
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const { contact, socials } = await getSettings();
+
   return (
     <>
       <JsonLd data={breadcrumbSchema(trail)} />
@@ -73,7 +76,7 @@ export default function ContactPage() {
               </h2>
 
               <ul className="mt-9 space-y-4">
-                {channels.map((channel) => (
+                {channelsFor(contact).map((channel) => (
                   <li
                     key={channel.label}
                     className="rounded-xl border border-cream/12 bg-pitch-900/50 p-6"
@@ -136,7 +139,7 @@ export default function ContactPage() {
               <div className="rounded-2xl border border-cream/12 bg-pitch-900/50 p-7 sm:p-9">
                 <SectionHeading title="Send an enquiry" className="max-w-none" />
                 <div className="mt-8">
-                  <ContactForm />
+                  <ContactForm contact={contact} />
                 </div>
               </div>
             </Reveal>

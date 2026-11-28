@@ -13,6 +13,17 @@ const nextConfig: NextConfig = {
    * production build.
    */
   allowedDevOrigins: ["192.168.0.0/16", "10.0.0.0/8", "172.16.0.0/12"],
+
+  /**
+   * Photos uploaded through the admin panel are served by the backend's
+   * public storage. Only that path is allowed through the image optimiser.
+   */
+  images: {
+    remotePatterns: [
+      { protocol: "https", hostname: "fc-api.takeovercreatives.com", pathname: "/storage/**" },
+      { protocol: "http", hostname: "localhost", port: "8000", pathname: "/storage/**" },
+    ],
+  },
 };
 
 export default nextConfig;

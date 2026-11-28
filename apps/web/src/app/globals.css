@@ -160,6 +160,38 @@
    ========================================================================== */
 
 @layer components {
+  /* Text from the panel's rich editor (components/rich-text.tsx). */
+  .rich-text {
+    @apply space-y-5 text-base leading-relaxed text-cream/70;
+  }
+  .rich-text h2 {
+    @apply display pt-6 text-2xl text-cream sm:text-3xl;
+  }
+  .rich-text h3 {
+    @apply pt-4 text-xl font-semibold text-cream;
+  }
+  .rich-text strong {
+    @apply font-semibold text-cream;
+  }
+  .rich-text a {
+    @apply text-gold-400 underline decoration-gold-400/40 underline-offset-4 hover:decoration-gold-400;
+  }
+  .rich-text ul {
+    @apply list-disc space-y-2 pl-6;
+  }
+  .rich-text ol {
+    @apply list-decimal space-y-2 pl-6;
+  }
+  .rich-text blockquote {
+    @apply border-l-2 border-gold-500 pl-5 text-lg italic text-cream/85;
+  }
+  .rich-text img {
+    @apply my-8 h-auto w-full rounded-2xl;
+  }
+  .rich-text hr {
+    @apply my-10 border-cream/10;
+  }
+
   .reveal {
     opacity: 0;
     transform: translateY(18px);

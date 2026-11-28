@@ -17,30 +17,26 @@ import {
   TakeoverLine,
 } from "@/components/ui";
 
-import {
-  brandStory,
-  clubStats,
-  communities,
-  communityIntro,
-  impactPillars,
-  timeline,
-  whoWeAre,
-} from "@/content/club";
-import { getLatestArticles } from "@/content/news";
-import { getNextMatch, getUpcomingMatches } from "@/content/matches";
-import { partners } from "@/content/partners";
-import { players } from "@/content/people";
-import { site } from "@/content/site";
-import { directionsUrl } from "@/lib/utils";
+import { site } from "@/content/site";import { directionsUrl } from "@/lib/utils";
+import { getArticles, getMatches, getPage, getPartners, getPlayers, getSettings, nextMatch as pickNext, upcomingMatches as pickUpcoming , htmlParagraphs } from "@/lib/data";
 
 // Fixtures and the countdown are time-relative, so the homepage revalidates
 // hourly rather than being frozen at build time.
 export const revalidate = 3600;
 
-export default function HomePage() {
-  const nextMatch = getNextMatch();
-  const upcoming = getUpcomingMatches().slice(0, 3);
-  const latestNews = getLatestArticles(3);
+export default async function HomePage() {
+  const { impactPillars, whoWeAre } = await getPage("home");
+  const { communityIntro } = await getPage("community");
+  const { brandStory, communities, timeline } = await getPage("club");
+  const { clubStats } = await getSettings();
+  const partners = await getPartners();
+  const players = await getPlayers();
+  const allArticles = await getArticles();
+  const allMatches = await getMatches();
+
+  const nextMatch = pickNext(allMatches);
+  const upcoming = pickUpcoming(allMatches).slice(0, 3);
+  const latestNews = allArticles.slice(0, 3);
   const featuredPlayer = players.find((p) => p.slug === "kenneth-gidudu");
 
   return (
@@ -364,8 +360,8 @@ export default function HomePage() {
                 </div>
 
                 <div className="mt-7 space-y-4 text-base leading-relaxed text-cream/70">
-                  <p>{featuredPlayer.bio[0]}</p>
-                  <p>{featuredPlayer.bio[2]}</p>
+                  <p>{htmlParagraphs(featuredPlayer.bioHtml)[0]}</p>
+                  <p>{htmlParagraphs(featuredPlayer.bioHtml)[2]}</p>
                 </div>
 
                 <div className="mt-9 flex flex-wrap gap-3">

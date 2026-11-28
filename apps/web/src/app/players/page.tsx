@@ -4,8 +4,8 @@ import { PageHero } from "@/components/page-hero";
 import { PlayerFilters } from "@/components/player-filters";
 import { Reveal } from "@/components/reveal";
 import { Container, Cta, JsonLd, Section, SectionHeading } from "@/components/ui";
-import { players } from "@/content/people";
 import { breadcrumbSchema, pageMetadata } from "@/lib/seo";
+import { getPlayers, getTeams } from "@/lib/data";
 
 const trail = [
   { label: "Home", href: "/" },
@@ -20,7 +20,9 @@ export const metadata = pageMetadata({
   keywords: ["Takeover FC players", "youth football players Kampala", "football squad Uganda"],
 });
 
-export default function PlayersPage() {
+export default async function PlayersPage() {
+  const players = await getPlayers();
+
   return (
     <>
       <JsonLd data={breadcrumbSchema(trail)} />
@@ -46,7 +48,7 @@ export default function PlayersPage() {
               <div className="h-40 animate-pulse rounded-xl border border-cream/10 bg-cream/[0.03]" />
             }
           >
-            <PlayerFilters players={players} />
+            <PlayerFilters players={players} teams={await getTeams()} />
           </Suspense>
         </Container>
       </Section>

@@ -10,8 +10,8 @@ import {
   Section,
   SectionHeading,
 } from "@/components/ui";
-import { videoCategories, videos } from "@/content/media";
 import { breadcrumbSchema, pageMetadata } from "@/lib/seo";
+import { getPage, getVideos } from "@/lib/data";
 
 const trail = [
   { label: "Home", href: "/" },
@@ -27,7 +27,10 @@ export const metadata = pageMetadata({
   keywords: ["Takeover FC videos", "Kampala football highlights"],
 });
 
-export default function VideosPage() {
+export default async function VideosPage() {
+  const { videoCategories } = await getPage("videos");
+  const videos = await getVideos();
+
   return (
     <>
       <JsonLd data={breadcrumbSchema(trail)} />

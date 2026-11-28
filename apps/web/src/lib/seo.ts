@@ -6,7 +6,8 @@
  */
 
 import type { Metadata } from "next";
-import { site, contact, socials } from "@/content/site";
+import { site } from "@/content/site";
+import type { Settings } from "@/lib/data";
 import type { Article, Match, Player } from "@/lib/types";
 
 export const DEFAULT_OG_IMAGE = "/og-default.jpg";
@@ -64,7 +65,7 @@ const abs = (path: string) => new URL(path, site.url).toString();
  * ------------------------------------------------------------------ */
 
 /** Organization + SportsTeam, emitted once in the root layout. */
-export function organizationSchema() {
+export function organizationSchema({ contact, socials }: Pick<Settings, "contact" | "socials">) {
   return {
     "@context": "https://schema.org",
     "@type": "SportsTeam",
@@ -93,7 +94,7 @@ export function organizationSchema() {
       "Tebaleka",
       "Kampala",
     ],
-    sameAs: socials.map((s) => s.href),
+    sameAs: socials.map((s) => s.href).filter(Boolean),
   };
 }
 

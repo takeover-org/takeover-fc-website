@@ -7,10 +7,11 @@ import {
   Section,
   SectionHeading,
 } from "@/components/ui";
-import { staff } from "@/content/people";
 import { breadcrumbSchema, pageMetadata } from "@/lib/seo";
 import { initials } from "@/lib/utils";
 import type { StaffMember } from "@/lib/types";
+import { getStaff } from "@/lib/data";
+import { RichText } from "@/components/rich-text";
 
 const trail = [
   { label: "Home", href: "/" },
@@ -52,7 +53,7 @@ function StaffCard({ member }: { member: StaffMember }) {
         </div>
       </div>
 
-      <p className="mt-5 text-sm leading-relaxed text-cream/60">{member.bio}</p>
+      <RichText html={member.bioHtml} className="mt-5 space-y-3 text-sm leading-relaxed text-cream/60" />
 
       <div className="mt-6 border-t border-cream/10 pt-5">
         <h4 className="eyebrow text-cream/40">Responsibilities</h4>
@@ -69,7 +70,9 @@ function StaffCard({ member }: { member: StaffMember }) {
   );
 }
 
-export default function LeadershipPage() {
+export default async function LeadershipPage() {
+  const staff = await getStaff();
+
   return (
     <>
       <JsonLd data={breadcrumbSchema(trail)} />

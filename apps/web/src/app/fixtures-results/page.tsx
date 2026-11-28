@@ -4,14 +4,9 @@ import { NextMatchPanel } from "@/components/match-card";
 import { PageHero } from "@/components/page-hero";
 import { Reveal } from "@/components/reveal";
 import { Container, Cta, JsonLd, Section } from "@/components/ui";
-import {
-  getNextMatch,
-  getRecord,
-  getResults,
-  getUpcomingMatches,
-} from "@/content/matches";
 import { breadcrumbSchema, matchSchema, pageMetadata } from "@/lib/seo";
 import { directionsUrl } from "@/lib/utils";
+import { clubRecord as pickRecord, getMatches, nextMatch as pickNext, results as pickResults, upcomingMatches as pickUpcoming } from "@/lib/data";
 
 export const revalidate = 3600;
 
@@ -28,11 +23,13 @@ export const metadata = pageMetadata({
   keywords: ["Takeover FC fixtures", "Takeover FC results", "Kampala football fixtures"],
 });
 
-export default function FixturesResultsPage() {
-  const nextMatch = getNextMatch();
-  const upcoming = getUpcomingMatches();
-  const results = getResults();
-  const record = getRecord();
+export default async function FixturesResultsPage() {
+  const allMatches = await getMatches();
+
+  const nextMatch = pickNext(allMatches);
+  const upcoming = pickUpcoming(allMatches);
+  const results = pickResults(allMatches);
+  const record = pickRecord(allMatches);
 
   const recordCells = [
     { label: "Played", value: record.played },

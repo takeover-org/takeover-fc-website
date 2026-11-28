@@ -8,8 +8,8 @@ import {
   Section,
   SectionHeading,
 } from "@/components/ui";
-import { girlsFootball } from "@/content/club";
 import { breadcrumbSchema, pageMetadata } from "@/lib/seo";
+import { getPage } from "@/lib/data";
 
 const trail = [
   { label: "Home", href: "/" },
@@ -25,7 +25,9 @@ export const metadata = pageMetadata({
   keywords: ["girls football Uganda", "women's football Kampala", "girls football pathway"],
 });
 
-export default function GirlsFootballPage() {
+export default async function GirlsFootballPage() {
+  const { girlsFootball } = await getPage("girls-football");
+
   return (
     <>
       <JsonLd data={breadcrumbSchema(trail)} />

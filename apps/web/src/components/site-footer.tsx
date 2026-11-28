@@ -1,9 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
-import { contact, footerNav, legalNav, site, socials } from "@/content/site";
+import { footerNav, legalNav, site } from "@/content/site";
+import { getSettings } from "@/lib/data";
 import { TakeoverLine } from "@/components/ui";
 
-export function SiteFooter() {
+export async function SiteFooter() {
+  const { contact, socials } = await getSettings();
   const year = new Date().getFullYear();
 
   return (

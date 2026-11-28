@@ -13,15 +13,8 @@ import {
   Section,
   SectionHeading,
 } from "@/components/ui";
-import {
-  clubStats,
-  communities,
-  communityIntro,
-  impactAreas,
-} from "@/content/club";
-import { getArticles } from "@/content/news";
-import { players } from "@/content/people";
 import { breadcrumbSchema, pageMetadata } from "@/lib/seo";
+import { getArticles, getPage, getPlayers, getSettings , htmlParagraphs } from "@/lib/data";
 
 const trail = [
   { label: "Home", href: "/" },
@@ -41,8 +34,14 @@ export const metadata = pageMetadata({
   ],
 });
 
-export default function CommunityPage() {
-  const communityStories = getArticles()
+export default async function CommunityPage() {
+  const { communityIntro, impactAreas } = await getPage("community");
+  const { communities } = await getPage("club");
+  const { clubStats } = await getSettings();
+  const players = await getPlayers();
+  const allArticles = await getArticles();
+
+  const communityStories = allArticles
     .filter((article) => article.category === "Community" || article.category === "Player Stories")
     .slice(0, 3);
 
@@ -261,7 +260,7 @@ export default function CommunityPage() {
 
                     <div>
                       <p className="text-base leading-relaxed text-cream/70">
-                        {player.bio[1]}
+                        {htmlParagraphs(player.bioHtml)[1]}
                       </p>
                       {player.achievements && player.achievements.length > 0 ? (
                         <ul className="mt-6 flex flex-wrap gap-2">

@@ -17,6 +17,8 @@ class FixtureResource extends JsonResource
         return [
             'slug' => $this->slug,
             'team' => $this->team?->slug,
+            'teamName' => $this->team?->name,
+            'teamShortName' => $this->team?->short_name,
             'opponent' => $this->opponent,
             'home' => (bool) $this->home,
             // ISO 8601 in East Africa Time, which is how the site formats it.

@@ -15,14 +15,12 @@ import {
   Section,
   TakeoverLine,
 } from "@/components/ui";
-import { getGoalsFor } from "@/content/matches";
-import { getArticles } from "@/content/news";
-import { players } from "@/content/people";
-import { getTeam } from "@/content/teams";
+import { RichText } from "@/components/rich-text";
+import { getArticles, getMatches, getPlayers, getTeam, goalsFor } from "@/lib/data";
 import { breadcrumbSchema, pageMetadata, playerSchema } from "@/lib/seo";
 
-export function generateStaticParams() {
-  return players.map((player) => ({ slug: player.slug }));
+export async function generateStaticParams() {
+  return (await getPlayers()).map((player) => ({ slug: player.slug }));
 }
 
 export async function generateMetadata({
@@ -31,10 +29,11 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
+  const players = await getPlayers();
   const player = players.find((p) => p.slug === slug);
   if (!player) return {};
 
-  const team = getTeam(player.team);
+  const team = await getTeam(player.team);
   const displayName = player.alias ? `${player.name} "${player.alias}"` : player.name;
 
   return pageMetadata({
@@ -52,18 +51,19 @@ export default async function PlayerProfilePage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
+  const players = await getPlayers();
   const player = players.find((p) => p.slug === slug);
   if (!player) notFound();
 
-  const team = getTeam(player.team);
+  const team = await getTeam(player.team);
   const teammates = players.filter((p) => p.team === player.team && p.slug !== player.slug);
 
   // Stories that name this player in their tags.
-  const relatedStories = getArticles()
+  const relatedStories = (await getArticles())
     .filter((article) => article.tags.includes(player.name))
     .slice(0, 3);
 
-  const goals = getGoalsFor(player.name);
+  const goals = goalsFor(await getMatches(), player.name);
 
   const trail = [
     { label: "Home", href: "/" },
@@ -155,11 +155,7 @@ export default async function PlayerProfilePage({
             {/* Biography */}
             <Reveal>
               <h2 className="display text-3xl text-cream sm:text-4xl">Player profile</h2>
-              <div className="mt-7 space-y-5 text-base leading-relaxed text-cream/70">
-                {player.bio.map((paragraph) => (
-                  <p key={paragraph}>{paragraph}</p>
-                ))}
-              </div>
+              <RichText html={player.bioHtml} className="mt-7 space-y-5 text-base leading-relaxed text-cream/70" />
 
               {player.journey && player.journey.length > 0 ? (
                 <div className="mt-14">

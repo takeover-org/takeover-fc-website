@@ -1,7 +1,7 @@
 import { PageHero } from "@/components/page-hero";
 import { Container, JsonLd, Section } from "@/components/ui";
-import { contact, site } from "@/content/site";
-import { breadcrumbSchema, pageMetadata } from "@/lib/seo";
+import { site } from "@/content/site";import { breadcrumbSchema, pageMetadata } from "@/lib/seo";
+import { getSettings , type Contact } from "@/lib/data";
 
 const trail = [
   { label: "Home", href: "/" },
@@ -14,7 +14,8 @@ export const metadata = pageMetadata({
   path: "/terms",
 });
 
-const sections = [
+/** Built per request: the addresses come from Site settings. */
+const sectionsFor = (contact: Contact) => [
   {
     heading: "Using this website",
     body: [
@@ -59,7 +60,9 @@ const sections = [
   },
 ];
 
-export default function TermsPage() {
+export default async function TermsPage() {
+  const { contact } = await getSettings();
+
   return (
     <>
       <JsonLd data={breadcrumbSchema(trail)} />
@@ -78,7 +81,7 @@ export default function TermsPage() {
           </div>
 
           <div className="mt-12 space-y-11">
-            {sections.map((section) => (
+            {sectionsFor(contact).map((section) => (
               <section key={section.heading}>
                 <h2 className="display text-2xl text-cream sm:text-3xl">
                   {section.heading}

@@ -11,19 +11,8 @@ import {
   Section,
   SectionHeading,
 } from "@/components/ui";
-import {
-  aboutTheClub,
-  brandStory,
-  communities,
-  creativityStatement,
-  mission,
-  takeoverLanguage,
-  timeline,
-  values,
-  vision,
-} from "@/content/club";
-import { site } from "@/content/site";
-import { breadcrumbSchema, pageMetadata } from "@/lib/seo";
+import { site } from "@/content/site";import { breadcrumbSchema, pageMetadata } from "@/lib/seo";
+import { getPage } from "@/lib/data";
 
 const trail = [
   { label: "Home", href: "/" },
@@ -43,7 +32,9 @@ export const metadata = pageMetadata({
   ],
 });
 
-export default function ClubPage() {
+export default async function ClubPage() {
+  const { aboutTheClub, brandStory, communities, creativityStatement, mission, takeoverLanguage, timeline, values, vision } = await getPage("club");
+
   return (
     <>
       <JsonLd data={breadcrumbSchema(trail)} />

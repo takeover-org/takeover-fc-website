@@ -25,6 +25,7 @@ const ALLOWED_TAGS = [
   "albums",
   "videos",
   "settings",
+  "pages",
 ] as const;
 
 type AllowedTag = (typeof ALLOWED_TAGS)[number];

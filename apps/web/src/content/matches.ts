@@ -9,10 +9,10 @@
  * Run `npm run check:content` to list every placeholder record in the project.
  */
 
-import type { Match } from "@/lib/types";
+import type { StaticMatch } from "@/lib/types";
 
 /** Kick-off times are ISO 8601 in East Africa Time (UTC+03:00). */
-export const matches: Match[] = [
+export const matches: StaticMatch[] = [
   /* ---------------- Upcoming ---------------- */
   {
     slug: "senior-vs-nsambya-united-2026-09-05",
@@ -212,57 +212,3 @@ export const matches: Match[] = [
     placeholder: true,
   },
 ];
-
-/* ------------------------------------------------------------------ *
- * Selectors
- * ------------------------------------------------------------------ */
-
-const byKickoffAsc = (a: Match, b: Match) =>
-  new Date(a.kickoff).getTime() - new Date(b.kickoff).getTime();
-
-const byKickoffDesc = (a: Match, b: Match) =>
-  new Date(b.kickoff).getTime() - new Date(a.kickoff).getTime();
-
-export function getUpcomingMatches(now: Date = new Date()): Match[] {
-  return matches
-    .filter((m) => m.status === "scheduled" && new Date(m.kickoff) >= now)
-    .sort(byKickoffAsc);
-}
-
-export function getResults(): Match[] {
-  return matches.filter((m) => m.status === "played").sort(byKickoffDesc);
-}
-
-/**
- * The single next fixture across all squads, or null when nothing is scheduled
- * — in which case the homepage shows "The next chapter is being built." (§11).
- */
-export function getNextMatch(now: Date = new Date()): Match | null {
-  return getUpcomingMatches(now)[0] ?? null;
-}
-
-export function getMatch(slug: string): Match | undefined {
-  return matches.find((m) => m.slug === slug);
-}
-
-/** Aggregate goals for a named player across every recorded result. */
-export function getGoalsFor(playerName: string): number {
-  return matches
-    .filter((m) => m.status === "played")
-    .flatMap((m) => m.events ?? [])
-    .filter((e) => e.type === "goal" && e.team === "takeover" && e.player === playerName)
-    .length;
-}
-
-/** Simple club record derived from results — used on the fixtures page. */
-export function getRecord() {
-  const played = getResults();
-  return {
-    played: played.length,
-    won: played.filter((m) => (m.score?.takeover ?? 0) > (m.score?.opponent ?? 0)).length,
-    drawn: played.filter((m) => m.score && m.score.takeover === m.score.opponent).length,
-    lost: played.filter((m) => (m.score?.takeover ?? 0) < (m.score?.opponent ?? 0)).length,
-    goalsFor: played.reduce((sum, m) => sum + (m.score?.takeover ?? 0), 0),
-    goalsAgainst: played.reduce((sum, m) => sum + (m.score?.opponent ?? 0), 0),
-  };
-}

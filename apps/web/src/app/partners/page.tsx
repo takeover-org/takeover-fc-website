@@ -10,9 +10,8 @@ import {
   Section,
   SectionHeading,
 } from "@/components/ui";
-import { partnershipAreas } from "@/content/club";
-import { collaborations, partners, partnershipProcess } from "@/content/partners";
 import { breadcrumbSchema, pageMetadata } from "@/lib/seo";
+import { getPage, getPartners } from "@/lib/data";
 
 const trail = [
   { label: "Home", href: "/" },
@@ -27,7 +26,10 @@ export const metadata = pageMetadata({
   keywords: ["football club partnership Uganda", "sponsor youth football Kampala"],
 });
 
-export default function PartnersPage() {
+export default async function PartnersPage() {
+  const { partnershipAreas, collaborations, partnershipProcess } = await getPage("partners");
+  const partners = await getPartners();
+
   return (
     <>
       <JsonLd data={breadcrumbSchema(trail)} />

@@ -10,11 +10,9 @@ import {
   Section,
   SectionHeading,
 } from "@/components/ui";
-import { albums, brandGuidelines, mediaAssets, mediaFacts } from "@/content/media";
-import { getArticles } from "@/content/news";
-import { contact, site } from "@/content/site";
-import { breadcrumbSchema, pageMetadata } from "@/lib/seo";
+import { site } from "@/content/site";import { breadcrumbSchema, pageMetadata } from "@/lib/seo";
 import { formatDate } from "@/lib/utils";
+import { getAlbums, getArticles, getPage, getSettings } from "@/lib/data";
 
 const trail = [
   { label: "Home", href: "/" },
@@ -29,8 +27,13 @@ export const metadata = pageMetadata({
   keywords: ["Takeover FC media kit", "football club press Uganda"],
 });
 
-export default function MediaPage() {
-  const announcements = getArticles()
+export default async function MediaPage() {
+  const { brandGuidelines, mediaAssets, mediaFacts } = await getPage("media");
+  const { contact } = await getSettings();
+  const albums = await getAlbums();
+  const allArticles = await getArticles();
+
+  const announcements = allArticles
     .filter((article) => article.category === "Club News" || article.category === "Partnerships")
     .slice(0, 4);
 

@@ -37,7 +37,8 @@ export interface Player {
   nationality: string;
   ageGroup: string;
   status: PlayerStatus;
-  bio: string[];
+  /** Sanitised HTML from the panel's editor. */
+  bioHtml: string | null;
   /** The player's route into and through the club. */
   journey?: { label: string; detail: string }[];
   achievements?: string[];
@@ -60,7 +61,7 @@ export interface Team {
   ageGroup: string;
   status: "active" | "planned";
   summary: string;
-  description: string[];
+  descriptionHtml: string | null;
   image?: string;
   imageAlt?: string;
   coachSlugs?: string[];
@@ -73,7 +74,7 @@ export interface StaffMember {
   position: string;
   department: "Leadership" | "Technical" | "Administration" | "Medical" | "Support";
   photo?: string;
-  bio: string;
+  bioHtml: string | null;
   responsibilities: string[];
   placeholder?: boolean;
 }
@@ -92,6 +93,9 @@ export interface MatchEvent {
 export interface Match {
   slug: string;
   team: TeamId;
+  /** The squad's name, sent with the fixture so cards need no second lookup. */
+  teamName?: string;
+  teamShortName?: string;
   opponent: string;
   /** True when Takeover FC is the home side. */
   home: boolean;
@@ -106,7 +110,7 @@ export interface Match {
   substitutes?: string[];
   playerOfTheMatch?: string;
   statistics?: { label: string; takeover: number; opponent: number }[];
-  report?: string[];
+  reportHtml?: string | null;
   photos?: string[];
   placeholder?: boolean;
 }
@@ -133,7 +137,8 @@ export interface Article {
   featuredImage: string;
   featuredImageAlt: string;
   /** Plain paragraphs; strings beginning with "## " render as subheadings. */
-  body: string[];
+  bodyHtml: string | null;
+  readingTime: number;
   tags: string[];
   featured?: boolean;
 }
@@ -166,3 +171,15 @@ export interface VideoItem {
   thumbnail: string;
   duration?: string;
 }
+
+/* ------------------------------------------------------------------ *
+ * The shapes the built-in content files (src/content) were written in,
+ * before the panel's rich editors. lib/data.ts adapts them to the types
+ * above, so the site renders the same either way.
+ * ------------------------------------------------------------------ */
+
+export type StaticPlayer = Omit<Player, "bioHtml"> & { bio: string[] };
+export type StaticTeam = Omit<Team, "descriptionHtml"> & { description: string[] };
+export type StaticStaffMember = Omit<StaffMember, "bioHtml"> & { bio: string };
+export type StaticMatch = Omit<Match, "reportHtml"> & { report?: string[] };
+export type StaticArticle = Omit<Article, "bodyHtml" | "readingTime"> & { body: string[] };

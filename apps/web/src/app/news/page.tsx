@@ -5,9 +5,9 @@ import { NewsFilters } from "@/components/news-filters";
 import { PageHero } from "@/components/page-hero";
 import { Reveal } from "@/components/reveal";
 import { Container, Eyebrow, JsonLd, Section } from "@/components/ui";
-import { getActiveCategories, getArticles } from "@/content/news";
 import { breadcrumbSchema, pageMetadata } from "@/lib/seo";
 import { formatDate } from "@/lib/utils";
+import { activeCategories as pickCategories, getArticles } from "@/lib/data";
 
 const trail = [
   { label: "Home", href: "/" },
@@ -22,9 +22,11 @@ export const metadata = pageMetadata({
   keywords: ["Takeover FC news", "Kampala football news", "youth football Uganda news"],
 });
 
-export default function NewsPage() {
-  const articles = getArticles();
-  const categories = getActiveCategories();
+export default async function NewsPage() {
+  const allArticles = await getArticles();
+
+  const articles = allArticles;
+  const categories = pickCategories(allArticles);
   const [lead, ...rest] = articles;
 
   return (

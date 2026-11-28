@@ -13,15 +13,15 @@ import {
   Section,
   TakeoverLine,
 } from "@/components/ui";
-import { getMatch, getResults, matches } from "@/content/matches";
+import { RichText } from "@/components/rich-text";
+import { getMatch, getMatches, getTeam, results } from "@/lib/data";
 import { site } from "@/content/site";
-import { getTeam } from "@/content/teams";
 import { breadcrumbSchema, matchSchema, pageMetadata } from "@/lib/seo";
 import { formatDate, formatTime } from "@/lib/utils";
 import type { MatchEvent } from "@/lib/types";
 
-export function generateStaticParams() {
-  return matches
+export async function generateStaticParams() {
+  return (await getMatches())
     .filter((match) => match.status === "played")
     .map((match) => ({ slug: match.slug }));
 }
@@ -32,7 +32,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const match = getMatch(slug);
+  const match = await getMatch(slug);
   if (!match) return {};
 
   const title = match.score
@@ -69,10 +69,10 @@ export default async function MatchCentrePage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const match = getMatch(slug);
+  const match = await getMatch(slug);
   if (!match) notFound();
 
-  const team = getTeam(match.team);
+  const team = await getTeam(match.team);
   const home = match.home ? site.shortName : match.opponent;
   const away = match.home ? match.opponent : site.shortName;
   const homeScore = match.home ? match.score?.takeover : match.score?.opponent;
@@ -85,7 +85,7 @@ export default async function MatchCentrePage({
     (event) => event.type === "yellow" || event.type === "red",
   );
 
-  const otherResults = getResults()
+  const otherResults = results(await getMatches())
     .filter((m) => m.slug !== match.slug)
     .slice(0, 2);
 
@@ -276,17 +276,13 @@ export default async function MatchCentrePage({
               ) : null}
 
               {/* Match report */}
-              {match.report && match.report.length > 0 ? (
+              {match.reportHtml ? (
                 <Reveal delay={100}>
                   <div className="mt-16">
                     <h2 className="display text-3xl text-cream sm:text-4xl">
                       Match report
                     </h2>
-                    <div className="mt-7 space-y-5 text-base leading-relaxed text-cream/70">
-                      {match.report.map((paragraph) => (
-                        <p key={paragraph}>{paragraph}</p>
-                      ))}
-                    </div>
+                    <RichText html={match.reportHtml} className="mt-7 space-y-5 text-base leading-relaxed text-cream/70" />
                   </div>
                 </Reveal>
               ) : null}

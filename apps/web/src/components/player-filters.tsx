@@ -3,8 +3,7 @@
 import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import { PlayerCard } from "@/components/player-card";
-import { teams } from "@/content/teams";
-import type { Player } from "@/lib/types";
+import type { Player, Team } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 type FilterKey = "team" | "position" | "ageGroup" | "nationality" | "status";
@@ -59,7 +58,7 @@ function FilterGroup({
 }
 
 /** Searchable, filterable player database (§27). */
-export function PlayerFilters({ players }: { players: Player[] }) {
+export function PlayerFilters({ players, teams }: { players: Player[]; teams: Team[] }) {
   const searchParams = useSearchParams();
 
   const [filters, setFilters] = useState<Record<FilterKey, string>>({
@@ -84,7 +83,7 @@ export function PlayerFilters({ players }: { players: Player[] }) {
       nationality: unique("nationality").map((v) => ({ value: v, label: v })),
       status: unique("status").map((v) => ({ value: v, label: statusLabels[v] ?? v })),
     };
-  }, [players]);
+  }, [players, teams]);
 
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase();

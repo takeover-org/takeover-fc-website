@@ -9,9 +9,8 @@ import {
   Section,
   SectionHeading,
 } from "@/components/ui";
-import { supportOptions } from "@/content/club";
-import { contact } from "@/content/site";
 import { breadcrumbSchema, pageMetadata } from "@/lib/seo";
+import { getPage, getSettings } from "@/lib/data";
 
 const trail = [
   { label: "Home", href: "/" },
@@ -26,7 +25,10 @@ export const metadata = pageMetadata({
   keywords: ["donate football Uganda", "support youth football Kampala", "volunteer football club"],
 });
 
-export default function SupportPage() {
+export default async function SupportPage() {
+  const { supportOptions } = await getPage("support");
+  const { contact } = await getSettings();
+
   return (
     <>
       <JsonLd data={breadcrumbSchema(trail)} />

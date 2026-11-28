@@ -4,9 +4,9 @@
  * girls' programme are presented honestly as planned, not as if they exist.
  */
 
-import type { Team } from "@/lib/types";
+import type { StaticTeam } from "@/lib/types";
 
-export const teams: Team[] = [
+export const teams: StaticTeam[] = [
   {
     id: "senior",
     name: "Senior Team",
@@ -67,7 +67,3 @@ export const teams: Team[] = [
     ],
   },
 ];
-
-export function getTeam(id: string): Team | undefined {
-  return teams.find((team) => team.id === id);
-}

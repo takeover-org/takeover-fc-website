@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { Match } from "@/lib/types";
-import { getTeam } from "@/content/teams";
 import { site } from "@/content/site";
 import { cn, formatShortDate, formatTime, resultLetter } from "@/lib/utils";
 
@@ -13,7 +12,6 @@ const resultStyles = {
 
 /** A fixture or result row — the workhorse of §29. */
 export function MatchCard({ match }: { match: Match }) {
-  const team = getTeam(match.team);
   const played = match.status === "played" && match.score;
   const letter = resultLetter(match.score);
 
@@ -29,7 +27,7 @@ export function MatchCard({ match }: { match: Match }) {
         <span aria-hidden className="text-cream/20">
           /
         </span>
-        <span className="text-cream/45">{team?.shortName ?? match.team}</span>
+        <span className="text-cream/45">{match.teamShortName ?? match.team}</span>
         {played && letter ? (
           <span
             className={cn(
@@ -127,7 +125,6 @@ export function MatchCard({ match }: { match: Match }) {
 
 /** The prominent NEXT MATCH block on the homepage (§11). */
 export function NextMatchPanel({ match }: { match: Match }) {
-  const team = getTeam(match.team);
 
   return (
     <div className="relative overflow-hidden rounded-2xl border border-cream/12 bg-pitch-900">
@@ -145,7 +142,7 @@ export function NextMatchPanel({ match }: { match: Match }) {
           <span className="eyebrow text-gold-400">Next Match</span>
           <span aria-hidden className="h-px w-8 bg-gold-500/50" />
           <span className="text-[0.6875rem] font-bold uppercase tracking-[0.14em] text-cream/50">
-            {team?.name} · {match.competition}
+            {match.teamName} · {match.competition}
           </span>
         </div>
 

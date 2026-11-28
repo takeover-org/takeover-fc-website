@@ -9,8 +9,8 @@ import {
   Section,
   SectionHeading,
 } from "@/components/ui";
-import { academySections } from "@/content/club";
 import { breadcrumbSchema, pageMetadata } from "@/lib/seo";
+import { getPage , getSettings } from "@/lib/data";
 
 const trail = [
   { label: "Home", href: "/" },
@@ -30,7 +30,10 @@ export const metadata = pageMetadata({
   ],
 });
 
-export default function AcademyPage() {
+export default async function AcademyPage() {
+  const { contact } = await getSettings();
+  const { academySections } = await getPage("academy");
+
   return (
     <>
       <JsonLd data={breadcrumbSchema(trail)} />
@@ -208,7 +211,7 @@ export default function AcademyPage() {
 
             <Reveal delay={120}>
               <div className="rounded-2xl border border-cream/12 bg-pitch-900/50 p-7 sm:p-9">
-                <ContactForm defaultEnquiry="General" />
+                <ContactForm contact={contact} defaultEnquiry="General" />
               </div>
             </Reveal>
           </div>

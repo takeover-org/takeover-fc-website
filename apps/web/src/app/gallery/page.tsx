@@ -10,8 +10,8 @@ import {
   Section,
   SectionHeading,
 } from "@/components/ui";
-import { albums, plannedAlbums } from "@/content/media";
 import { breadcrumbSchema, pageMetadata } from "@/lib/seo";
+import { getAlbums, getPage } from "@/lib/data";
 
 const trail = [
   { label: "Home", href: "/" },
@@ -28,7 +28,10 @@ export const metadata = pageMetadata({
   keywords: ["Takeover FC photos", "Kampala football photography"],
 });
 
-export default function GalleryPage() {
+export default async function GalleryPage() {
+  const { plannedAlbums } = await getPage("gallery");
+  const albums = await getAlbums();
+
   return (
     <>
       <JsonLd data={breadcrumbSchema(trail)} />
