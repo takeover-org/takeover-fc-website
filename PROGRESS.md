@@ -16,8 +16,8 @@ The website reads every piece of content from the admin panel's API, and a
 save in the panel reaches the live site in about 10 seconds (verified live on
 28 Nov by editing a page through the backend and reverting it).
 
-Still to do: **M5, the premium restyle of the panel.** It is built only after
-the owner approves drawn screens (moses-build-standards §5A).
+M5 (premium restyle) shipped on 28 Nov after the drawings were approved:
+design canvas https://claude.ai/artifact/WajAiyiAk4CihsrfHSN9aL.
 
 ---
 
@@ -95,6 +95,20 @@ the owner approves drawn screens (moses-build-standards §5A).
   a planted fault.
 - **Tests:** 36 backend tests, each new guard proven red by a planted fault.
 
+- **M5 Look.** Filament Vite theme from the crest; top bar (Home, Football,
+  News, Media, More) on laptops, bottom tab bar on phones; split sign-in;
+  Home screen driven by real data; append-only `activity_log` feeding
+  "Recent changes"; initials avatars drawn locally. 41 tests.
+
+### Security, 28 Nov
+An attacker's web file manager ("XSH Dosya Yöneticisi", `sgz-*.php`, 242 KB)
+was planted in 16 site folders on the shared Hostinger account on 16 Apr
+2026 at 05:47, plus a command-runner `ex.php` and `wp-abc.zip` on
+ahmedhelpnetwork.org. With the owner's yes, all 18 files were moved to
+`~/quarantine/2026-11-28/` (chmod 000, `MANIFEST.txt` lists origin and md5)
+and the backdoor URL now returns 404; every site that resolves still loads.
+The FC backend's app key was rotated. How the attacker got in is unknown.
+
 ### Incident, 28 Nov
 A hand rsync copied the Mac's `bootstrap/cache/packages.php` (which lists dev
 packages) to the server, and the API returned 500 for about 2 minutes until
@@ -111,7 +125,7 @@ and always installs; use only the script.
 | 4 | **Contact details and social links** are still placeholders in `apps/web/src/content/site.ts` and in the seeded settings. | Club |
 | 5 | ~~`site.url`~~ Done: `https://fc.takeovercreatives.com`. | — |
 | 7 | **Change the database password** in hPanel (it was shared in chat), then update `DB_PASSWORD` in the server `.env`. | Owner |
-| 8 | **Hosting account hygiene:** two 240 KB `sgz-*.php` files and recently changed WordPress core files were seen on the shared account. Run Hostinger's malware scanner. Not part of this project; not touched. | Owner |
+| 8 | **After the backdoor:** run hPanel → Security → Malware Scanner; change the hPanel, FTP/SSH and every WordPress admin password on the account; update plugins and themes on all WordPress sites. Six domains on the account have no DNS (takeovercreativesug.com, justakeover.com, axelusglobal.com, wahtt.institute, humblevesselfoundationandclinic.org, letstalkaboutautism.org points elsewhere). | Owner |
 | 9 | **Vercel previews are SSO-protected** under team `takeover6`, so reviewers outside that team cannot open them. | Owner |
 | 6 | **Privacy policy and terms** need review against Uganda's Data Protection and Privacy Act. Both pages carry a visible notice until then. | Club |
 
@@ -126,7 +140,8 @@ and always installs; use only the script.
 
 ## Next
 
-1. **M5: premium panel restyle.** Drawings first, owner approval, then build.
+1. Optional polish: draw-matched role permission table, record-name titles on
+   edit pages, and the list-plus-side-panel layout from the Players drawing.
 2. Contract migration: drop the legacy paragraph columns and `users.role` once
    M5 ships (they are kept, unread, for rollback).
 
