@@ -4,8 +4,8 @@ Two apps, two hosts:
 
 | App | Runs on | Address |
 |---|---|---|
-| `apps/web` — Next.js site | Vercel | `takeoverfc.com` |
-| `apps/api` — Laravel + Filament admin | Hostinger (Business shared, hPanel) | `api.takeoverfc.com` |
+| `apps/web` — Next.js site | Vercel | `fc.takeovercreatives.com` |
+| `apps/api` — Laravel + Filament admin | Hostinger (Business shared, hPanel) | `fc-api.takeovercreatives.com` |
 
 They talk over two links: the site **reads** content from the API, and the panel
 **pings** the site to rebuild pages when content changes.
@@ -38,7 +38,7 @@ The single most common Laravel-on-shared-hosting mistake is putting the whole
 app inside the web root, which exposes `.env` to the internet. Don't.
 
 ```
-~/domains/api.takeoverfc.com/
+~/domains/fc-api.takeovercreatives.com/
   public_html/        <- document root. Only Laravel's public/ contents go here.
 ~/takeover-api/       <- the application itself, ABOVE the web root
   app/ config/ routes/ storage/ vendor/ .env
@@ -85,7 +85,7 @@ nano .env
 APP_NAME="Takeover FC"
 APP_ENV=production
 APP_DEBUG=false                      # never true in production
-APP_URL=https://api.takeoverfc.com
+APP_URL=https://fc-api.takeovercreatives.com
 
 DB_CONNECTION=mysql
 DB_HOST=localhost
@@ -97,7 +97,7 @@ SESSION_DRIVER=database
 QUEUE_CONNECTION=database
 CACHE_STORE=database                 # no Redis on shared hosting
 
-FRONTEND_REVALIDATE_URL=https://takeoverfc.com/api/revalidate
+FRONTEND_REVALIDATE_URL=https://fc.takeovercreatives.com/api/revalidate
 FRONTEND_REVALIDATE_SECRET=<same value as Vercel's REVALIDATE_SECRET>
 ```
 
@@ -152,7 +152,7 @@ cd ~/takeover-api && php artisan queue:work --stop-when-empty --max-time=55 >> /
 ### 8. If you had to split public/ from the app
 
 Copy the contents of `~/takeover-api/public/` into
-`~/domains/api.takeoverfc.com/public_html/`, then edit `index.php` there so both
+`~/domains/fc-api.takeovercreatives.com/public_html/`, then edit `index.php` there so both
 paths point up one level:
 
 ```php
@@ -174,10 +174,10 @@ Adjust the `../` depth to match where the folders actually sit.
 
 | Name | Value |
 |---|---|
-| `NEXT_PUBLIC_API_URL` | `https://api.takeoverfc.com/api/v1` |
+| `NEXT_PUBLIC_API_URL` | `https://fc-api.takeovercreatives.com/api/v1` |
 | `REVALIDATE_SECRET` | the same secret as the backend |
 
-5. Point `takeoverfc.com` at the deployment, and update `site.url` in
+5. Point `fc.takeovercreatives.com` at the deployment, and update `site.url` in
    `apps/web/src/content/site.ts` to the live domain — it drives every canonical
    URL, sitemap entry and share card.
 
@@ -187,14 +187,14 @@ Adjust the `../` depth to match where the folders actually sit.
 
 ```bash
 # 1. API is up
-curl https://api.takeoverfc.com/api/v1/health
+curl https://fc-api.takeovercreatives.com/api/v1/health
 
 # 2. Content is served
-curl https://api.takeoverfc.com/api/v1/players
+curl https://fc-api.takeovercreatives.com/api/v1/players
 
 # 3. Revalidation is wired (should return 401, not 503 —
 #    503 means REVALIDATE_SECRET is missing on Vercel)
-curl -X POST https://takeoverfc.com/api/revalidate \
+curl -X POST https://fc.takeovercreatives.com/api/revalidate \
   -H 'x-revalidate-secret: wrong' -H 'content-type: application/json' \
   -d '{"tag":"players"}'
 ```
@@ -228,3 +228,39 @@ php artisan config:cache && php artisan route:cache && php artisan view:cache
 ```
 
 The frontend redeploys itself whenever `main` is pushed.
+
+---
+
+## As actually deployed (28 Nov 2026)
+
+The Hostinger account is shared with the main takeovercreatives.com WordPress
+site and many client sites. Touch only the paths below.
+
+| What | Where |
+|---|---|
+| SSH | `ssh -p 65002 u978121777@82.29.86.172` (alias `hostinger-fc` in `~/.ssh/config`) |
+| App (above web root) | `~/apps/takeover-fc-api` |
+| Subdomain document root | `~/domains/takeovercreatives.com/public_html/fc-api` → **symlink** to `~/apps/takeover-fc-api/public` |
+| PHP | The CLI default is 8.2. Always call **`/opt/alt/php84/usr/bin/php`** (the website runs on 8.4 from hPanel). |
+| Database | MariaDB 11.8, `u978121777_takeoverfc`, host `localhost` |
+
+Cron is not needed yet: nothing is queued or scheduled. Add the cron jobs in
+§7 through hPanel (`crontab` is unavailable over SSH) once something is.
+
+### Redeploying the backend
+
+```bash
+# from apps/api on your machine
+rsync -az --delete -e ssh --exclude vendor --exclude node_modules --exclude .env \
+  --exclude 'database/*.sqlite' --exclude 'storage/logs/*.log' \
+  --exclude 'storage/framework/sessions/*' --exclude 'storage/framework/views/*.php' \
+  --exclude 'storage/framework/cache/data/*' --exclude 'storage/app/public/*' \
+  --exclude public/storage ./ hostinger-fc:apps/takeover-fc-api/
+
+ssh hostinger-fc 'cd ~/apps/takeover-fc-api && P=/opt/alt/php84/usr/bin/php &&
+  $P -d memory_limit=-1 /usr/local/bin/composer install --no-dev --optimize-autoloader &&
+  $P artisan migrate --force && $P artisan optimize && $P artisan filament:optimize'
+```
+
+`storage/app/public/*` is excluded so a redeploy never deletes images the club
+uploaded through the panel.

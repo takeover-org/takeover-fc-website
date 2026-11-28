@@ -18,7 +18,7 @@ export const site = {
   description:
     "Takeover Creatives FC is a community-driven football club in Kampala, Uganda, using the power of football to develop young people, create opportunities and build a stronger future.",
   /** Update to the live domain at launch; drives canonical URLs and OG tags. */
-  url: "https://takeoverfc.com",
+  url: "https://fc.takeovercreatives.com",
 } as const;
 
 /** ⚠️ PLACEHOLDER — replace with the club's real contact channels. */
