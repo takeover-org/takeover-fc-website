@@ -8,9 +8,9 @@ use App\Filament\Resources\Players\Pages\EditPlayer;
 use App\Filament\Resources\Videos\Schemas\VideoForm;
 use App\Models\Article;
 use App\Models\Player;
+use App\Models\Role;
 use App\Models\Setting;
 use App\Models\Team;
-use App\Models\User;
 use App\Support\LegacyContent;
 use App\Support\RichText;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -34,9 +34,9 @@ class ContentEditingTest extends TestCase
         parent::setUp();
         Http::fake();
         Storage::fake('public');
-        $this->actingAs(User::create([
+        $this->actingAs($this->userWithRole('Editor', [
             'name' => 'Editor', 'email' => 'editor@example.test',
-            'password' => 'a-long-test-password', 'role' => 'editor', 'is_active' => true,
+            'password' => 'a-long-test-password', 'is_active' => true,
         ]));
     }
 
@@ -130,12 +130,18 @@ class ContentEditingTest extends TestCase
             ->assertJsonPath('socials.0.handle', '@club');
     }
 
-    public function test_a_viewer_cannot_open_site_settings(): void
+    public function test_a_viewer_sees_settings_read_only_and_cannot_save(): void
     {
-        $this->actingAs(User::create([
-            'name' => 'Viewer', 'email' => 'viewer@example.test',
-            'password' => 'a-long-test-password', 'role' => 'viewer', 'is_active' => true,
-        ]));
+        $this->actingAs($this->userWithRole('Viewer'));
+
+        $this->get(SiteSettings::getUrl())->assertOk();
+        Livewire::test(SiteSettings::class)->call('save')->assertForbidden();
+    }
+
+    public function test_a_media_user_cannot_open_site_settings(): void
+    {
+        Role::findByName('Media')->revokePermissionTo('settings.view');
+        $this->actingAs($this->userWithRole('Media'));
 
         $this->get(SiteSettings::getUrl())->assertForbidden();
     }

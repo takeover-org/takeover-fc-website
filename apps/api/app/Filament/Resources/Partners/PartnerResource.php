@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Partners;
 
+use App\Filament\Concerns\AuthorizesBySection;
 use App\Filament\Resources\Partners\Pages\CreatePartner;
 use App\Filament\Resources\Partners\Pages\EditPartner;
 use App\Filament\Resources\Partners\Pages\ListPartners;
@@ -9,7 +10,6 @@ use App\Filament\Resources\Partners\Schemas\PartnerForm;
 use App\Filament\Resources\Partners\Tables\PartnersTable;
 use App\Models\Partner;
 use BackedEnum;
-use App\Filament\Concerns\ManagedByContentStaff;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
@@ -17,13 +17,16 @@ use Filament\Tables\Table;
 
 class PartnerResource extends Resource
 {
-    use ManagedByContentStaff;
+    use AuthorizesBySection;
+
+    protected static string $section = 'partners';
 
     protected static ?string $model = Partner::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedHandRaised;
 
     protected static string|\UnitEnum|null $navigationGroup = 'The Club';
+
     protected static ?int $navigationSort = 2;
 
     public static function form(Schema $schema): Schema

@@ -23,11 +23,10 @@ class AdminPanelTest extends TestCase
 
     private function admin(): User
     {
-        return User::create([
+        return $this->userWithRole('Administrator', [
             'name' => 'Test Admin',
             'email' => 'admin@example.test',
             'password' => 'password',
-            'role' => User::ROLE_ADMIN,
             'is_active' => true,
         ]);
     }
@@ -68,6 +67,12 @@ class AdminPanelTest extends TestCase
             '/admin/gallery-albums',
             '/admin/videos',
             '/admin/users',
+            '/admin/users/create',
+            '/admin/roles',
+            '/admin/roles/create',
+            '/admin/settings',
+            '/admin/players/create',
+            '/admin/articles/create',
         ];
 
         foreach ($paths as $path) {
@@ -83,11 +88,10 @@ class AdminPanelTest extends TestCase
      */
     public function test_roles_restrict_what_each_user_can_manage(): void
     {
-        $media = User::create([
+        $media = $this->userWithRole('Media', [
             'name' => 'Media Officer',
             'email' => 'media@example.test',
             'password' => 'password',
-            'role' => User::ROLE_MEDIA,
             'is_active' => true,
         ]);
 
@@ -98,11 +102,10 @@ class AdminPanelTest extends TestCase
         $this->assertFalse(PlayerResource::canCreate(), 'Media staff should not edit the squad');
         $this->assertFalse(UserResource::canViewAny(), 'Only admins manage panel users');
 
-        $viewer = User::create([
+        $viewer = $this->userWithRole('Viewer', [
             'name' => 'Viewer',
             'email' => 'viewer@example.test',
             'password' => 'password',
-            'role' => User::ROLE_VIEWER,
             'is_active' => true,
         ]);
 

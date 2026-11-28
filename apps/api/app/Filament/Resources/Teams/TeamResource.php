@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Teams;
 
+use App\Filament\Concerns\AuthorizesBySection;
 use App\Filament\Resources\Teams\Pages\CreateTeam;
 use App\Filament\Resources\Teams\Pages\EditTeam;
 use App\Filament\Resources\Teams\Pages\ListTeams;
@@ -9,7 +10,6 @@ use App\Filament\Resources\Teams\Schemas\TeamForm;
 use App\Filament\Resources\Teams\Tables\TeamsTable;
 use App\Models\Team;
 use BackedEnum;
-use App\Filament\Concerns\ManagedByContentStaff;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
@@ -17,13 +17,16 @@ use Filament\Tables\Table;
 
 class TeamResource extends Resource
 {
-    use ManagedByContentStaff;
+    use AuthorizesBySection;
+
+    protected static string $section = 'teams';
 
     protected static ?string $model = Team::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedShieldCheck;
 
     protected static string|\UnitEnum|null $navigationGroup = 'Football';
+
     protected static ?int $navigationSort = 3;
 
     public static function form(Schema $schema): Schema

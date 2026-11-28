@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Players;
 
+use App\Filament\Concerns\AuthorizesBySection;
 use App\Filament\Resources\Players\Pages\CreatePlayer;
 use App\Filament\Resources\Players\Pages\EditPlayer;
 use App\Filament\Resources\Players\Pages\ListPlayers;
@@ -9,7 +10,6 @@ use App\Filament\Resources\Players\Schemas\PlayerForm;
 use App\Filament\Resources\Players\Tables\PlayersTable;
 use App\Models\Player;
 use BackedEnum;
-use App\Filament\Concerns\ManagedByContentStaff;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
@@ -17,13 +17,16 @@ use Filament\Tables\Table;
 
 class PlayerResource extends Resource
 {
-    use ManagedByContentStaff;
+    use AuthorizesBySection;
+
+    protected static string $section = 'players';
 
     protected static ?string $model = Player::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUserGroup;
 
     protected static string|\UnitEnum|null $navigationGroup = 'Football';
+
     protected static ?int $navigationSort = 2;
 
     public static function form(Schema $schema): Schema

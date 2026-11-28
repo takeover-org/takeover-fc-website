@@ -3,7 +3,6 @@
 namespace App\Filament\Pages;
 
 use App\Models\Setting;
-use App\Models\User;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Repeater;
@@ -46,9 +45,7 @@ class SiteSettings extends Page
 
     public static function canAccess(): bool
     {
-        $user = auth()->user();
-
-        return $user instanceof User && $user->canManageContent();
+        return auth()->user()?->can('settings.view') ?? false;
     }
 
     public function mount(): void
@@ -64,6 +61,7 @@ class SiteSettings extends Page
     {
         return $schema
             ->statePath('data')
+            ->disabled(fn () => ! auth()->user()?->can('settings.edit'))
             ->components([
                 Tabs::make()->persistTabInQueryString()->columnSpanFull()->tabs([
                     Tab::make('Contact')->icon(Heroicon::OutlinedEnvelope)->schema([
@@ -136,7 +134,8 @@ class SiteSettings extends Page
                 ->livewireSubmitHandler('save')
                 ->footer([
                     Actions::make([
-                        Action::make('save')->label('Save settings')->submit('save')->keyBindings(['mod+s']),
+                        Action::make('save')->label('Save settings')->submit('save')->keyBindings(['mod+s'])
+                            ->visible(fn () => auth()->user()?->can('settings.edit')),
                     ])->sticky(),
                 ]),
         ]);
@@ -144,6 +143,8 @@ class SiteSettings extends Page
 
     public function save(): void
     {
+        abort_unless(auth()->user()?->can('settings.edit'), 403);
+
         $data = $this->form->getState();
 
         DB::transaction(function () use ($data) {

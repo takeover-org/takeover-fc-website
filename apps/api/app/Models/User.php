@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Access;
 use Database\Factories\UserFactory;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
@@ -10,32 +11,24 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Spatie\Permission\Traits\HasRoles;
 
 /**
  * Admin panel user.
  *
- * Roles implement §65's requirement that "the admin system should not give
- * every team member full access". See the roles migration for what each grants.
+ * What a person may do comes from their roles (Administration → Roles), each a
+ * set of the permissions in App\Support\Access. Nobody is ever deleted: an
+ * account is switched off and keeps its history.
+ *
+ * The legacy users.role column is no longer read; Access::sync() used it once
+ * to give existing accounts their role.
  */
-#[Fillable(['name', 'email', 'password', 'role', 'is_active'])]
+#[Fillable(['name', 'email', 'password', 'is_active'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable implements FilamentUser
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
-
-    public const ROLE_ADMIN = 'admin';
-    public const ROLE_EDITOR = 'editor';
-    public const ROLE_MEDIA = 'media';
-    public const ROLE_VIEWER = 'viewer';
-
-    /** @var array<string, string> */
-    public const ROLES = [
-        self::ROLE_ADMIN => 'Administrator',
-        self::ROLE_EDITOR => 'Editor',
-        self::ROLE_MEDIA => 'Media',
-        self::ROLE_VIEWER => 'Viewer',
-    ];
+    use HasFactory, HasRoles, Notifiable;
 
     protected function casts(): array
     {
@@ -49,27 +42,11 @@ class User extends Authenticatable implements FilamentUser
     /** Deactivated accounts keep their history but cannot sign in. */
     public function canAccessPanel(Panel $panel): bool
     {
-        return $this->is_active;
+        return $this->is_active && $this->roles()->exists();
     }
 
     public function isAdmin(): bool
     {
-        return $this->role === self::ROLE_ADMIN;
-    }
-
-    /** Admins and editors may change any content. */
-    public function canManageContent(): bool
-    {
-        return in_array($this->role, [self::ROLE_ADMIN, self::ROLE_EDITOR], true);
-    }
-
-    /** Media staff may additionally manage news, gallery and video. */
-    public function canManageMedia(): bool
-    {
-        return in_array(
-            $this->role,
-            [self::ROLE_ADMIN, self::ROLE_EDITOR, self::ROLE_MEDIA],
-            true,
-        );
+        return $this->hasRole(Access::ADMIN_ROLE);
     }
 }
