@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
@@ -33,6 +34,11 @@ class FrontendRevalidator
             $response = Http::timeout(5)
                 ->withHeaders(['x-revalidate-secret' => $secret])
                 ->post($url, ['tag' => $tag]);
+
+            if ($response->successful()) {
+                // Shown on the panel's home screen as "Last change reached it at …".
+                Cache::forever('frontend.last_revalidated_at', now()->toIso8601String());
+            }
 
             if ($response->failed()) {
                 Log::warning('Frontend revalidation rejected', [

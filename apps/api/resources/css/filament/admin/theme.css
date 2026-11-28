@@ -1,0 +1,639 @@
+@import '../../../../vendor/filament/filament/resources/css/theme.css';
+
+@source '../../../../app/Filament/**/*';
+@source '../../../../resources/views/filament/**/*';
+
+/*
+ * Takeover FC admin theme (M5).
+ *
+ * Drawn first and approved: design canvas "Takeover FC admin panel".
+ * Colours come from the club crest; sizes follow moses-build-standards §5A.
+ * Every colour is a token here; nothing below uses a raw hex.
+ */
+:root {
+    --tfc-emerald: #083018;   /* crest emerald: bars and the one filled button */
+    --tfc-emerald-2: #0E6B36; /* links, focus */
+    --tfc-gold: #a88838;      /* crest gold: the active-place rule, once */
+    --tfc-gold-soft: #e3c15c;
+    --tfc-canvas: #f5f2ea;    /* warm paper behind every card */
+    --tfc-card: #ffffff;
+    --tfc-tint: #e7f0ea;      /* tonal buttons, selected rows */
+    --tfc-tint-row: #f2f7f3;
+    --tfc-field: #f1efe8;     /* filled inputs */
+    --tfc-ink: #14211a;
+    --tfc-muted: #55665b;     /* 5.9:1 on white */
+    --tfc-line: #eef0ec;
+    --tfc-on-dark: #ffffff;
+    --tfc-on-dark-muted: #cfe0d5;
+    --tfc-green-bg: #e3f2e8;  --tfc-green: #1e6b3a;
+    --tfc-amber-bg: #fbf0d9;  --tfc-amber: #7a5410;
+    --tfc-red-bg: #fbe4e1;    --tfc-red: #9b2c1f;
+    --tfc-neutral-bg: #eef0ec; --tfc-neutral: #3d4a42;
+    --tfc-shadow: 0 1px 2px rgb(8 48 24 / 0.06), 0 8px 24px rgb(8 48 24 / 0.07);
+    --tfc-shadow-float: 0 12px 32px rgb(8 48 24 / 0.16);
+    --tfc-radius-card: 16px;
+    --tfc-radius-control: 14px;
+    --tfc-radius-field: 12px;
+}
+
+/* ---------- Page ---------- */
+
+.fi-body {
+    background: var(--tfc-canvas);
+    color: var(--tfc-ink);
+    font-feature-settings: 'tnum' 0;
+}
+
+.fi-main {
+    padding-top: 24px;
+}
+
+.fi-header-heading {
+    font-size: 30px;
+    line-height: 36px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    color: var(--tfc-ink);
+}
+
+.fi-header-subheading {
+    font-size: 16px;
+    color: var(--tfc-muted);
+}
+
+.fi-breadcrumbs {
+    font-size: 14px;
+}
+
+/* ---------- Top bar (laptop) ---------- */
+
+.fi-topbar {
+    background: var(--tfc-emerald);
+    min-height: 60px;
+    box-shadow: none;
+    border: 0;
+    color: var(--tfc-on-dark);
+}
+
+.fi-topbar .fi-topbar-item-btn {
+    background: transparent;
+    border-radius: 0;
+    padding-block: 19px;
+    color: var(--tfc-on-dark-muted);
+    font-size: 15px;
+    font-weight: 500;
+    border-bottom: 3px solid transparent;
+    box-shadow: none;
+}
+
+.fi-topbar .fi-topbar-item-btn:hover,
+.fi-topbar .fi-topbar-item-btn:focus-visible {
+    background: transparent;
+    color: var(--tfc-on-dark);
+}
+
+.fi-topbar .fi-topbar-item-btn .fi-icon,
+.fi-topbar .fi-topbar-item-btn svg {
+    color: currentColor;
+}
+
+.fi-topbar .fi-topbar-item.fi-active .fi-topbar-item-btn {
+    color: var(--tfc-on-dark);
+    font-weight: 700;
+    border-bottom-color: var(--tfc-gold);
+}
+
+.fi-topbar .fi-topbar-item-label {
+    color: inherit;
+}
+
+.fi-topbar .fi-topbar-open-sidebar-btn,
+.fi-topbar .fi-topbar-close-sidebar-btn {
+    color: var(--tfc-on-dark);
+}
+
+.fi-topbar .fi-global-search-field .fi-input-wrp {
+    background: rgb(255 255 255 / 0.1);
+    box-shadow: none;
+}
+
+.fi-topbar .fi-global-search-field input {
+    color: var(--tfc-on-dark);
+}
+
+.fi-topbar .fi-global-search-field input::placeholder {
+    color: var(--tfc-on-dark-muted);
+}
+
+.fi-topbar .fi-avatar,
+.fi-topbar .fi-user-avatar {
+    background: var(--tfc-gold);
+    color: var(--tfc-emerald);
+    font-weight: 800;
+}
+
+.tfc-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--tfc-on-dark);
+    font-weight: 800;
+    font-size: 16px;
+    white-space: nowrap;
+}
+
+.tfc-brand img {
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
+}
+
+/* ---------- Cards, sections, tables ---------- */
+
+.fi-section,
+.fi-ta-ctn,
+.fi-wi-stats-overview-stat {
+    background: var(--tfc-card);
+    border-radius: var(--tfc-radius-card);
+    box-shadow: var(--tfc-shadow);
+    --tw-ring-shadow: 0 0 #0000;
+    border: 0;
+}
+
+.fi-section .fi-section {
+    box-shadow: none;
+    background: transparent;
+}
+
+.fi-section-header-heading {
+    font-size: 20px;
+    line-height: 26px;
+    font-weight: 700;
+}
+
+.fi-ta-header-cell {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--tfc-muted);
+}
+
+.fi-ta-row:hover {
+    background: var(--tfc-tint-row);
+}
+
+/* ---------- Buttons: filled, tonal, text. No outlined buttons. ---------- */
+
+.fi-btn {
+    border-radius: var(--tfc-radius-control);
+    min-height: 44px;
+    font-weight: 700;
+    font-size: 15px;
+    box-shadow: none;
+}
+
+.fi-btn.fi-color-primary:not(.fi-outlined) {
+    background: var(--tfc-emerald);
+    color: var(--tfc-on-dark);
+}
+
+.fi-btn.fi-color-primary:not(.fi-outlined):hover {
+    background: var(--tfc-emerald-2);
+}
+
+.fi-btn.fi-color-gray,
+.fi-btn.fi-outlined {
+    background: var(--tfc-tint);
+    color: var(--tfc-emerald);
+    --tw-ring-shadow: 0 0 #0000;
+}
+
+/* Destructive actions are words in red, never a second filled button (§5A.8). */
+.fi-btn.fi-color-danger:not(.fi-outlined) {
+    background: transparent;
+    color: var(--tfc-red);
+}
+
+.fi-btn.fi-color-danger:not(.fi-outlined):hover {
+    background: var(--tfc-red-bg);
+}
+
+/* ---------- Fields: filled, no outline at rest ---------- */
+
+.fi-input-wrp {
+    background: var(--tfc-field);
+    border-radius: var(--tfc-radius-field);
+    --tw-ring-shadow: 0 0 #0000;
+    box-shadow: none;
+    min-height: 44px;
+}
+
+.fi-input-wrp:focus-within {
+    box-shadow: 0 0 0 2px var(--tfc-emerald-2);
+}
+
+.fi-input-wrp input,
+.fi-input-wrp select,
+.fi-input-wrp textarea {
+    background: transparent;
+    font-size: 15px;
+}
+
+.fi-fo-field-label {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.fi-fo-rich-editor,
+.fi-fo-file-upload .filepond--panel-root {
+    border-radius: var(--tfc-radius-field);
+}
+
+/* ---------- Pills ---------- */
+
+.fi-badge {
+    border-radius: 999px;
+    font-weight: 600;
+}
+
+/* ---------- Sign in: split screen ---------- */
+
+.fi-simple-layout {
+    background: var(--tfc-canvas);
+}
+
+@media (min-width: 1024px) {
+    .fi-simple-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        align-items: stretch;
+        min-height: 100dvh;
+    }
+
+    .fi-simple-layout .tfc-auth-brand {
+        display: flex;
+    }
+}
+
+.tfc-auth-brand {
+    display: none;
+    flex-direction: column;
+    background: var(--tfc-emerald);
+    color: var(--tfc-on-dark);
+    padding: 56px 72px;
+}
+
+.tfc-auth-brand__eyebrow {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--tfc-gold-soft);
+}
+
+.tfc-auth-brand__title {
+    margin: 14px 0 0;
+    font-size: 72px;
+    line-height: 0.95;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+}
+
+.tfc-auth-brand__line {
+    margin: 24px 0 0;
+    max-width: 440px;
+    font-size: 18px;
+    line-height: 28px;
+    color: var(--tfc-on-dark-muted);
+}
+
+.fi-simple-main {
+    background: var(--tfc-card);
+    border-radius: 20px;
+    box-shadow: var(--tfc-shadow);
+    --tw-ring-shadow: 0 0 #0000;
+}
+
+/* ---------- Phone: bottom bar (§5A.4) ---------- */
+
+.tfc-tabbar {
+    display: none;
+}
+
+@media (max-width: 1023px) {
+    .tfc-tabbar {
+        position: fixed;
+        inset: auto 0 0 0;
+        z-index: 30;
+        display: flex;
+        height: calc(76px + env(safe-area-inset-bottom));
+        padding-bottom: env(safe-area-inset-bottom);
+        background: var(--tfc-card);
+        box-shadow: 0 -1px 0 var(--tfc-line);
+    }
+
+    .tfc-tabbar a,
+    .tfc-tabbar button {
+        all: unset;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        color: var(--tfc-muted);
+        font-size: 12px;
+        font-weight: 500;
+        cursor: pointer;
+    }
+
+    .tfc-tabbar [aria-current='page'] {
+        color: var(--tfc-emerald);
+        font-weight: 800;
+    }
+
+    .tfc-tabbar [aria-current='page'] svg {
+        stroke-width: 2.6;
+    }
+
+    .fi-main-ctn {
+        padding-bottom: calc(96px + env(safe-area-inset-bottom));
+    }
+
+    .fi-main {
+        padding-inline: 16px;
+    }
+
+    .fi-input-wrp,
+    .fi-btn {
+        min-height: 52px;
+    }
+
+    .fi-input-wrp input,
+    .fi-input-wrp select,
+    .fi-input-wrp textarea {
+        font-size: 16px;
+    }
+}
+
+/* ---------- Home ---------- */
+
+.tfc-home__head {
+    display: flex;
+    align-items: flex-end;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.tfc-home__head > div {
+    flex: 1 1 320px;
+}
+
+.tfc-title {
+    margin: 0;
+    font-size: 30px;
+    line-height: 36px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+}
+
+.tfc-sub {
+    margin: 6px 0 0;
+    font-size: 16px;
+    color: var(--tfc-muted);
+}
+
+.tfc-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 20px;
+    border-radius: var(--tfc-radius-control);
+    font-weight: 700;
+    font-size: 16px;
+    text-decoration: none;
+}
+
+.tfc-btn--filled {
+    background: var(--tfc-emerald);
+    color: var(--tfc-on-dark);
+}
+
+.tfc-btn--filled:hover {
+    background: var(--tfc-emerald-2);
+}
+
+.tfc-card {
+    background: var(--tfc-card);
+    border-radius: var(--tfc-radius-card);
+    box-shadow: var(--tfc-shadow);
+    overflow: hidden;
+}
+
+.tfc-card__head {
+    display: flex;
+    align-items: center;
+    padding: 18px 20px 10px;
+}
+
+.tfc-card__head h2 {
+    margin: 0;
+    flex: 1;
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.tfc-card__head span {
+    font-size: 14px;
+    color: var(--tfc-muted);
+}
+
+.tfc-tiles {
+    display: grid;
+    grid-template-columns: repeat(var(--tiles, 4), minmax(0, 1fr));
+}
+
+.tfc-tile {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 20px 24px;
+    text-decoration: none;
+    color: var(--tfc-ink);
+}
+
+.tfc-tile + .tfc-tile {
+    border-left: 1px solid var(--tfc-line);
+}
+
+.tfc-tile:hover {
+    background: var(--tfc-tint-row);
+}
+
+.tfc-tile__label {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--tfc-muted);
+}
+
+.tfc-tile__value {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 26px;
+    font-weight: 800;
+}
+
+.tfc-tile__detail {
+    font-size: 14px;
+    color: var(--tfc-muted);
+}
+
+.tfc-home__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 420px;
+    gap: 24px;
+    align-items: start;
+}
+
+.tfc-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 64px;
+    padding: 10px 20px;
+    border-top: 1px solid var(--tfc-line);
+    text-decoration: none;
+    color: var(--tfc-ink);
+    box-sizing: border-box;
+}
+
+a.tfc-row:hover {
+    background: var(--tfc-tint-row);
+}
+
+.tfc-row__text {
+    flex: 1;
+    min-width: 0;
+}
+
+.tfc-row__title {
+    display: block;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.tfc-row__detail {
+    display: block;
+    margin-top: 2px;
+    font-size: 14px;
+    color: var(--tfc-muted);
+}
+
+.tfc-row__chev {
+    color: var(--tfc-muted);
+    flex: none;
+}
+
+.tfc-ini {
+    width: 40px;
+    height: 40px;
+    flex: none;
+    border-radius: 50%;
+    background: var(--tfc-tint);
+    color: var(--tfc-emerald);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 14px;
+}
+
+.tfc-pill {
+    display: inline-flex;
+    align-items: center;
+    height: 24px;
+    padding: 0 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.tfc-pill--green { background: var(--tfc-green-bg); color: var(--tfc-green); }
+.tfc-pill--amber { background: var(--tfc-amber-bg); color: var(--tfc-amber); }
+.tfc-pill--red { background: var(--tfc-red-bg); color: var(--tfc-red); }
+.tfc-pill--neutral { background: var(--tfc-neutral-bg); color: var(--tfc-neutral); }
+
+.tfc-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 32px 24px 36px;
+    text-align: center;
+    color: var(--tfc-muted);
+    font-size: 15px;
+    border-top: 1px solid var(--tfc-line);
+}
+
+.tfc-empty p {
+    margin: 0;
+    max-width: 320px;
+}
+
+.tfc-empty__icon {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: var(--tfc-tint);
+    color: var(--tfc-emerald);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+@media (max-width: 1279px) {
+    .tfc-home__grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 767px) {
+    .tfc-tiles {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .tfc-tile:nth-child(odd) {
+        border-left: 0;
+    }
+
+    .tfc-tile:nth-child(n + 3) {
+        border-top: 1px solid var(--tfc-line);
+    }
+
+    .tfc-tile {
+        padding: 14px 16px;
+    }
+
+    .tfc-tile__value {
+        font-size: 22px;
+    }
+
+    .tfc-title {
+        font-size: 28px;
+        line-height: 34px;
+    }
+
+    .tfc-home__head .tfc-btn {
+        width: 100%;
+        min-height: 52px;
+    }
+
+    .tfc-row {
+        padding: 10px 16px;
+    }
+}

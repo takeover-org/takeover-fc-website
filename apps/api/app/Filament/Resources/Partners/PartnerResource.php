@@ -25,7 +25,7 @@ class PartnerResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedHandRaised;
 
-    protected static string|\UnitEnum|null $navigationGroup = 'The Club';
+    protected static string|\UnitEnum|null $navigationGroup = 'More';
 
     protected static ?int $navigationSort = 2;
 

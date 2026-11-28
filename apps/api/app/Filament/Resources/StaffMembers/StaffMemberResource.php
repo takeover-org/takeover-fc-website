@@ -25,7 +25,7 @@ class StaffMemberResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedIdentification;
 
-    protected static string|\UnitEnum|null $navigationGroup = 'The Club';
+    protected static string|\UnitEnum|null $navigationGroup = 'Football';
 
     protected static ?int $navigationSort = 1;
 

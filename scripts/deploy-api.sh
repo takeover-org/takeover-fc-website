@@ -14,6 +14,9 @@ cd "$(dirname "$0")/../apps/api"
 echo "== tests"
 php artisan test --compact >/dev/null || { echo "Tests failed; nothing deployed."; exit 1; }
 
+echo "== build panel theme"
+npm ci --silent && npm run build >/dev/null
+
 echo "== backup"
 ssh $HOST "cd $APP && mkdir -p ~/backups && umask 077 && f=\$(mktemp) && printf '[client]\nuser=%s\npassword=%s\n' \"\$(grep ^DB_USERNAME .env | cut -d= -f2)\" \"\$(grep ^DB_PASSWORD .env | cut -d= -f2- | tr -d '\"')\" > \$f && mysqldump --defaults-extra-file=\$f --single-transaction u978121777_takeoverfc | gzip > ~/backups/takeoverfc-\$(date +%Y%m%d-%H%M%S).sql.gz; rm -f \$f"
 
