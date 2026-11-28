@@ -250,17 +250,15 @@ Cron is not needed yet: nothing is queued or scheduled. Add the cron jobs in
 ### Redeploying the backend
 
 ```bash
-# from apps/api on your machine
-rsync -az --delete -e ssh --exclude vendor --exclude node_modules --exclude .env \
-  --exclude 'database/*.sqlite' --exclude 'storage/logs/*.log' \
-  --exclude 'storage/framework/sessions/*' --exclude 'storage/framework/views/*.php' \
-  --exclude 'storage/framework/cache/data/*' --exclude 'storage/app/public/*' \
-  --exclude public/storage ./ hostinger-fc:apps/takeover-fc-api/
-
-ssh hostinger-fc 'cd ~/apps/takeover-fc-api && P=/opt/alt/php84/usr/bin/php &&
-  $P -d memory_limit=-1 /usr/local/bin/composer install --no-dev --optimize-autoloader &&
-  $P artisan migrate --force && $P artisan optimize && $P artisan filament:optimize'
+scripts/deploy-api.sh
 ```
+
+It runs the tests, backs up the database to `~/backups`, uploads the code,
+installs production dependencies, migrates, caches and checks three URLs, and
+stops at the first failure. Never rsync by hand without excluding
+`bootstrap/cache/*.php`: that cache lists the packages installed on the machine
+it was built on, and copying a development one onto the server took the site
+down on 28 Nov 2026 until `composer install` rebuilt it.
 
 `storage/app/public/*` is excluded so a redeploy never deletes images the club
 uploaded through the panel.
