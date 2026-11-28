@@ -2,6 +2,18 @@
 
 namespace App\Observers;
 
+use App\Models\Article;
+use App\Models\Fixture;
+use App\Models\FixtureEvent;
+use App\Models\GalleryAlbum;
+use App\Models\GalleryPhoto;
+use App\Models\Partner;
+use App\Models\Player;
+use App\Models\Setting;
+use App\Models\StaffMember;
+use App\Models\Team;
+use App\Models\Video;
+use App\Models\WebsitePage;
 use App\Support\FrontendRevalidator;
 use Illuminate\Database\Eloquent\Model;
 
@@ -14,17 +26,18 @@ class RevalidateObserver
 {
     /** Model class => the Next.js cache tag its pages are built with. */
     private const TAGS = [
-        \App\Models\Player::class => 'players',
-        \App\Models\Team::class => 'teams',
-        \App\Models\Fixture::class => 'fixtures',
-        \App\Models\FixtureEvent::class => 'fixtures',
-        \App\Models\Article::class => 'articles',
-        \App\Models\StaffMember::class => 'staff',
-        \App\Models\Partner::class => 'partners',
-        \App\Models\GalleryAlbum::class => 'albums',
-        \App\Models\GalleryPhoto::class => 'albums',
-        \App\Models\Video::class => 'videos',
-        \App\Models\Setting::class => 'settings',
+        Player::class => 'players',
+        Team::class => 'teams',
+        Fixture::class => 'fixtures',
+        FixtureEvent::class => 'fixtures',
+        Article::class => 'articles',
+        StaffMember::class => 'staff',
+        Partner::class => 'partners',
+        GalleryAlbum::class => 'albums',
+        GalleryPhoto::class => 'albums',
+        Video::class => 'videos',
+        Setting::class => 'settings',
+        WebsitePage::class => 'pages',
     ];
 
     public function saved(Model $model): void

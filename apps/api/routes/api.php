@@ -37,4 +37,6 @@ Route::prefix('v1')->group(function () {
     Route::get('albums', [ContentController::class, 'albums']);
     Route::get('videos', [ContentController::class, 'videos']);
     Route::get('settings', [ContentController::class, 'settings']);
+    Route::get('pages', [ContentController::class, 'pages']);
+    Route::get('pages/{slug}', [ContentController::class, 'page']);
 });

@@ -9,6 +9,7 @@ use App\Models\Setting;
 use App\Models\StaffMember;
 use App\Models\Team;
 use App\Support\LegacyContent;
+use App\Support\PageContent;
 use Illuminate\Database\Seeder;
 
 /**
@@ -37,6 +38,7 @@ class ClubSeeder extends Seeder
         // to what the panel edits (HTML text, backend-served images).
         LegacyContent::upgradeRichText();
         LegacyContent::importSeedMedia();
+        PageContent::seedMissing();
     }
 
     private function seedTeams(): void

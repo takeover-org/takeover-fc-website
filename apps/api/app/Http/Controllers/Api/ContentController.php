@@ -20,6 +20,8 @@ use App\Models\Setting;
 use App\Models\StaffMember;
 use App\Models\Team;
 use App\Models\Video;
+use App\Models\WebsitePage;
+use App\Support\PageContent;
 use Illuminate\Http\JsonResponse;
 
 /**
@@ -134,5 +136,23 @@ class ContentController extends Controller
     public function settings(): JsonResponse
     {
         return response()->json(Setting::values());
+    }
+
+    /** Every website page's content, keyed by page and then by block. */
+    public function pages(): JsonResponse
+    {
+        return response()->json(
+            WebsitePage::all()
+                ->filter(fn (WebsitePage $p) => isset(PageContent::PAGES[$p->slug]))
+                ->mapWithKeys(fn (WebsitePage $p) => [$p->slug => PageContent::present($p->slug, $p->content ?? [])]),
+        );
+    }
+
+    public function page(string $slug): JsonResponse
+    {
+        abort_unless(isset(PageContent::PAGES[$slug]), 404);
+        $page = WebsitePage::where('slug', $slug)->firstOrFail();
+
+        return response()->json(PageContent::present($slug, $page->content ?? []));
     }
 }
