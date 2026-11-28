@@ -1,19 +1,23 @@
 # Takeover Creatives FC — Build Progress
 
-Last updated: 2026-08-22 | Branch: `main` | Latest commit: `af3dbbc`
-**Everything is pushed. Nothing is deployed anywhere yet.**
+Last updated: 2026-11-28 | Branch: `main`
+**Both halves are live and connected.**
+
+| | Where | Hosted on |
+|---|---|---|
+| Website | https://fc.takeovercreatives.com | Vercel (team `takeover6`), auto-deploys from `main` |
+| Admin panel + API | https://fc-api.takeovercreatives.com/admin | Hostinger Business, `~/apps/takeover-fc-api` |
 
 ---
 
 ## Where things stand
 
-The public website is finished and verified. The admin panel is built, tested
-and works — but two things stand between it and real use:
+The website reads every piece of content from the admin panel's API, and a
+save in the panel reaches the live site in about 10 seconds (verified live on
+28 Nov by editing a page through the backend and reverting it).
 
-1. **The website still reads static TypeScript files, not the API.** The backend
-   is complete and the loop is tested, but nothing is wired across yet.
-2. **Saving a player or an article through the panel corrupts the record.**
-   Reproduced, details below. Do not use those screens until it is fixed.
+Still to do: **M5, the premium restyle of the panel.** It is built only after
+the owner approves drawn screens (moses-build-standards §5A).
 
 ---
 
@@ -25,6 +29,7 @@ and works — but two things stand between it and real use:
 | **2** | 18 Aug | Crest aspect-ratio fix across four components; LAN origins allowed so phone testing works | `c4325aa` |
 | **3** | 22 Aug | Monorepo restructure; Laravel 13 + Filament 5 admin panel; roles; smoke tests | `92bdee7` |
 | **4** | 22 Aug | Content API, media resolver, ClubSeeder, on-demand revalidation, deployment guide | `af3dbbc` |
+| **5** | 28 Nov | First deploy (Hostinger + Vercel). M1 forms with rich editors and uploads + Site settings; M2 custom roles and permissions; M3 editable website pages; M4 site reads the API; one-command backend deploy | `05c0099` → `562d349` |
 
 ---
 
@@ -68,80 +73,62 @@ and works — but two things stand between it and real use:
 
 ---
 
-## 🔴 Blockers
+## ✅ Done on 28 Nov
 
-### 1. Saving a player or article through the panel corrupts the record
+- **M1 Forms.** All nine content forms are hand-built. Long text is a rich
+  editor (stored as HTML in new `*_html` columns, old columns kept), lists are
+  repeaters and tag inputs, every image is an upload with a crop tool. Seed
+  photography now lives on the backend. Site settings screen added. The
+  "saving corrupts the record" blocker is fixed and covered by tests.
+- **M2 Access.** Custom roles with View/Add/Edit/Delete per section
+  (`App\Support\Access` is the one registry). Administrator is locked and
+  always complete; nobody can grant more than they hold; the last active
+  administrator cannot be switched off or demoted; users are deactivated,
+  never deleted.
+- **M3 Pages.** Website pages section edits the words, lists and photos of 12
+  pages, shaped by `App\Support\PageContent`; served at `/api/v1/pages`.
+- **M4 Website.** `apps/web/src/lib/data.ts` reads everything from the API with
+  cache tags; rich text renders through `components/rich-text.tsx`. Without
+  `NEXT_PUBLIC_API_URL` the built-in content is used, so local dev works offline.
+- **Security.** Dependencies updated (27 advisories cleared, including a
+  critical Laravel one). Sanitised HTML is enforced on the API side, proven by
+  a planted fault.
+- **Tests:** 36 backend tests, each new guard proven red by a planted fault.
 
-**Confirmed by reproduction, not suspicion.**
-
-Eight of the nine Filament forms are still the flat auto-generated scaffold.
-Fields cast to `array` in the model — `bio`, `journey`, `achievements`, `stats`,
-`quote`, `gallery` on Player; `body`, `tags` on Article — are rendered as a plain
-`Textarea`, which submits a string.
-
-What actually happens on save:
-
-```
-bio before : ["Paragraph one.", "Paragraph two."]   (array)
-bio after  : "A single paragraph typed into a textarea."   (string)
-API emits  : "A single paragraph typed into a textarea."
-```
-
-It does not throw. It silently changes the shape, and the website's
-`bio.map(...)` would then break on that player's page.
-
-**Affected:** Players, Articles, and to a lesser degree Teams, Staff, Albums,
-Videos, Partners, Users — all still scaffold forms.
-**Safe to use today:** Fixtures & Results only.
-**Fix:** hand-build the remaining eight forms the way `FixtureForm` was built —
-`Repeater` for paragraph lists, `TagsInput` for tags, `FileUpload` for images.
-
-### 2. The website is not connected to the API
-
-The backend is done and tested, but `apps/web` still imports from
-`src/content/*.ts`. Roughly 20 pages need to move from `import { players }` to a
-tagged `fetch`. Until then the panel and the site are two disconnected halves.
-
-### 3. Site settings have no admin screen
-
-`ClubSeeder` seeds contact details, socials and homepage statistics into the
-`settings` table, and the API serves them at `/api/v1/settings` — but there is no
-Filament resource for `Setting`, so they cannot be edited in the panel yet.
-
----
+### Incident, 28 Nov
+A hand rsync copied the Mac's `bootstrap/cache/packages.php` (which lists dev
+packages) to the server, and the API returned 500 for about 2 minutes until
+`composer install` rebuilt it. `scripts/deploy-api.sh` now excludes that cache
+and always installs; use only the script.
 
 ## ⚠️ Outstanding — needs a decision or information
 
 | # | Item | Who |
 |---|---|---|
-| 1 | **Confirm the Hostinger PHP version** (hPanel → Advanced → PHP Configuration). Laravel 13 needs **8.3+**. If the Business plan is on 8.1/8.2 the stack must be pinned to an older Laravel — cheaper to fix now than at deploy. | John |
+| 1 | ~~Hostinger PHP version~~ Done: 8.4 for the site. The SSH command line defaults to 8.2, so always call `/opt/alt/php84/usr/bin/php`. | — |
 | 2 | **The two UI documents from Moses never arrived.** Searched the project, Downloads, Desktop, Documents and everything modified under `~/dev` — not on the machine. Offered to search Gmail/Drive; not yet actioned. | John |
 | 3 | **Real squad, staff and fixtures** to be entered through the panel (blocked by #1 above for players). | Club |
 | 4 | **Contact details and social links** are still placeholders in `apps/web/src/content/site.ts` and in the seeded settings. | Club |
-| 5 | **`site.url`** must be set to the live domain before first deploy — it drives every canonical URL, sitemap entry and share card. | — |
+| 5 | ~~`site.url`~~ Done: `https://fc.takeovercreatives.com`. | — |
+| 7 | **Change the database password** in hPanel (it was shared in chat), then update `DB_PASSWORD` in the server `.env`. | Owner |
+| 8 | **Hosting account hygiene:** two 240 KB `sgz-*.php` files and recently changed WordPress core files were seen on the shared account. Run Hostinger's malware scanner. Not part of this project; not touched. | Owner |
+| 9 | **Vercel previews are SSO-protected** under team `takeover6`, so reviewers outside that team cannot open them. | Owner |
 | 6 | **Privacy policy and terms** need review against Uganda's Data Protection and Privacy Act. Both pages carry a visible notice until then. | Club |
 
 ---
 
-## Deploy status
+## Deploy
 
-**Nothing is live.** No Vercel project, no Hostinger setup, no domain pointed.
+- Backend: `scripts/deploy-api.sh` (tests → DB backup to `~/backups` → upload →
+  install → migrate → cache → URL checks). Never rsync by hand.
+- Frontend: push to `main`; Vercel builds `apps/web` (Root Directory setting).
+- Full runbook: `docs/DEPLOYMENT.md`.
 
-`docs/DEPLOYMENT.md` has the full runbook. The two settings most likely to bite:
+## Next
 
-- **Vercel Root Directory must be `apps/web`** or the build fails — this is a
-  monorepo now.
-- **Keep Laravel's `.env` above the web root** on Hostinger. Putting the whole
-  app inside `public_html` exposes it.
-
----
-
-## Suggested next steps
-
-1. **Fix the eight scaffold forms** — unblocks the panel for real use.
-2. **Wire the frontend to the API** — closes the loop end to end.
-3. **Add a Settings screen** so contact details are editable without a deploy.
-4. **Confirm the PHP version**, then do a first deploy to a staging subdomain.
+1. **M5: premium panel restyle.** Drawings first, owner approval, then build.
+2. Contract migration: drop the legacy paragraph columns and `users.role` once
+   M5 ships (they are kept, unread, for rollback).
 
 ---
 
