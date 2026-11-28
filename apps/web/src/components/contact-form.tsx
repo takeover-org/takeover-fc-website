@@ -15,15 +15,10 @@ const ENQUIRY_TYPES = [
   "Careers",
 ] as const;
 
-/** Route each enquiry type to the inbox that should receive it. */
-const routingFor = (contact: Contact): Record<string, string> => ({
-  Partnership: contact.partnerships,
-  Sponsorship: contact.partnerships,
-  Media: contact.media,
-  Player: contact.players,
-  Coaching: contact.players,
-  Volunteer: contact.players,
-});
+/** The backend that stores the enquiry and emails it (Resend). */
+const ENQUIRY_ENDPOINT = `${(process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/$/, "")}/enquiries`;
+
+type Status = "idle" | "sending" | "sent" | "error";
 
 const fieldClass =
   "w-full rounded-lg border border-cream/15 bg-cream/[0.04] px-4 py-3 text-sm text-cream placeholder:text-cream/30 focus:border-gold-400/60 focus:outline-none";
@@ -49,37 +44,52 @@ export function ContactForm({
   defaultEnquiry?: string;
   compact?: boolean;
 }) {
-  const routing = routingFor(contact);
   const [enquiry, setEnquiry] = useState(defaultEnquiry);
-  const [sent, setSent] = useState(false);
+  const [status, setStatus] = useState<Status>("idle");
+  const [error, setError] = useState<string | null>(null);
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const data = new FormData(event.currentTarget);
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    setStatus("sending");
+    setError(null);
 
-    const name = String(data.get("name") ?? "");
-    const email = String(data.get("email") ?? "");
-    const phone = String(data.get("phone") ?? "");
-    const organisation = String(data.get("organisation") ?? "");
-    const message = String(data.get("message") ?? "");
-    const type = String(data.get("enquiryType") ?? "General");
+    try {
+      const res = await fetch(ENQUIRY_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({
+          type: String(data.get("enquiryType") ?? "General"),
+          name: String(data.get("name") ?? ""),
+          email: String(data.get("email") ?? ""),
+          phone: String(data.get("phone") ?? ""),
+          organisation: String(data.get("organisation") ?? ""),
+          message: String(data.get("message") ?? ""),
+          consent: data.get("consent") === "on",
+          website: String(data.get("website") ?? ""),
+          page: window.location.pathname,
+        }),
+      });
 
-    const to = routing[type] ?? contact.general;
-    const subject = `${type} enquiry — ${name}`;
-    const body = [
-      `Name: ${name}`,
-      `Email: ${email}`,
-      phone ? `Phone: ${phone}` : null,
-      organisation ? `Organisation: ${organisation}` : null,
-      `Enquiry type: ${type}`,
-      "",
-      message,
-    ]
-      .filter(Boolean)
-      .join("\n");
+      if (res.status === 429) {
+        throw new Error("Too many messages from this connection. Please wait ten minutes and try again.");
+      }
+      if (res.status === 422) {
+        const body = await res.json().catch(() => null);
+        const first = body?.errors ? Object.values(body.errors as Record<string, string[]>)[0]?.[0] : null;
+        throw new Error(first ?? "Please check the form and try again.");
+      }
+      if (!res.ok) throw new Error("The message could not be sent.");
 
-    window.location.href = `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    setSent(true);
+      form.reset();
+      setEnquiry(defaultEnquiry);
+      setStatus("sent");
+    } catch (err) {
+      // Typed text stays in the fields so nothing is lost.
+      setError(err instanceof Error ? err.message : "The message could not be sent.");
+      setStatus("error");
+    }
   }
 
   return (
@@ -173,19 +183,49 @@ export function ContactForm({
         />
       </div>
 
+      {/* Hidden from people; bots fill it in and are ignored. */}
+      <div aria-hidden="true" className="hidden">
+        <label htmlFor="cf-website">Leave this empty</label>
+        <input id="cf-website" name="website" type="text" tabIndex={-1} autoComplete="off" />
+      </div>
+
+      <label className="flex items-start gap-3 text-sm leading-relaxed text-cream/70">
+        <input
+          name="consent"
+          type="checkbox"
+          required
+          className="mt-1 h-5 w-5 shrink-0 accent-emerald-500"
+        />
+        <span>
+          I agree that Takeover Creatives FC may use these details to reply to my message, as
+          described in the{" "}
+          <a href="/privacy" className="text-gold-400 underline underline-offset-4">
+            privacy policy
+          </a>
+          .
+        </span>
+      </label>
+
       <div className="flex flex-wrap items-center gap-4 pt-2">
         <button
           type="submit"
-          className="rounded-full bg-emerald-500 px-7 py-3.5 text-[0.8125rem] font-bold uppercase tracking-[0.14em] text-white transition-colors hover:bg-emerald-400 hover:text-pitch-950"
+          disabled={status === "sending"}
+          className="rounded-full bg-emerald-500 px-7 py-3.5 text-[0.8125rem] font-bold uppercase tracking-[0.14em] text-white transition-colors hover:bg-emerald-400 hover:text-pitch-950 disabled:opacity-60"
         >
-          Send enquiry
+          {status === "sending" ? "Sending…" : "Send enquiry"}
         </button>
-        <p aria-live="polite" className="text-xs text-cream/45">
-          {sent
-            ? "Your email client should now be open with the message ready to send."
-            : "This opens a pre-filled email in your mail application."}
+        <p aria-live="polite" className="text-sm text-cream/60">
+          {status === "sent"
+            ? "Thank you. Your message has reached the club, and a confirmation is on its way to your inbox."
+            : `We usually reply within two working days. You can also email ${contact.general}.`}
         </p>
       </div>
+
+      {status === "error" && error ? (
+        <p role="alert" className="rounded-xl border border-gold-400/30 bg-gold-400/[0.07] px-5 py-4 text-sm text-gold-200">
+          Nothing was sent: {error} If it keeps failing, email {contact.general}.
+        </p>
+      ) : null}
     </form>
   );
 }

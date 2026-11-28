@@ -115,4 +115,9 @@ return [
         'name' => env('MAIL_FROM_NAME', env('APP_NAME', 'Laravel')),
     ],
 
+    /*
+    | The club inbox every enquiry falls back to when Site settings has none.
+    */
+    'club_inbox' => env('MAIL_CLUB_INBOX', 'online@takeovercreatives.com'),
+
 ];

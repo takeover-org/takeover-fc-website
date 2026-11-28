@@ -39,6 +39,6 @@ class Activity extends Model
         'Fixture' => 'the fixture', 'Article' => 'the article', 'GalleryAlbum' => 'the album',
         'GalleryPhoto' => 'a photo in', 'Video' => 'the video', 'Partner' => 'the partner',
         'WebsitePage' => 'the page', 'Setting' => 'the setting', 'User' => 'the account',
-        'Role' => 'the role',
+        'Role' => 'the role', 'Enquiry' => 'the enquiry from',
     ];
 }

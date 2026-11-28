@@ -23,10 +23,10 @@ export const site = {
 
 /** ⚠️ PLACEHOLDER — replace with the club's real contact channels. */
 export const contact = {
-  general: "hello@takeoverfc.com",
-  partnerships: "partners@takeoverfc.com",
-  media: "media@takeoverfc.com",
-  players: "join@takeoverfc.com",
+  general: "online@takeovercreatives.com",
+  partnerships: "online@takeovercreatives.com",
+  media: "online@takeovercreatives.com",
+  players: "online@takeovercreatives.com",
   phone: "+256 700 000 000",
   address: "Namuwongo, Kampala, Uganda",
 } as const;

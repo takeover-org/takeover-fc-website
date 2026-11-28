@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\ContentController;
+use App\Http\Controllers\Api\EnquiryController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -39,4 +40,8 @@ Route::prefix('v1')->group(function () {
     Route::get('settings', [ContentController::class, 'settings']);
     Route::get('pages', [ContentController::class, 'pages']);
     Route::get('pages/{slug}', [ContentController::class, 'page']);
+
+    // 5 per 10 minutes per address: enough for a person, useless for a bot.
+    Route::post('enquiries', [EnquiryController::class, 'store'])
+        ->middleware('throttle:5,10');
 });

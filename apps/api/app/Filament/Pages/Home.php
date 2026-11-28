@@ -3,10 +3,12 @@
 namespace App\Filament\Pages;
 
 use App\Filament\Resources\Articles\ArticleResource;
+use App\Filament\Resources\Enquiries\EnquiryResource;
 use App\Filament\Resources\Fixtures\FixtureResource;
 use App\Filament\Resources\Players\PlayerResource;
 use App\Models\Activity;
 use App\Models\Article;
+use App\Models\Enquiry;
 use App\Models\Fixture;
 use App\Models\Player;
 use Filament\Pages\Dashboard;
@@ -51,6 +53,15 @@ class Home extends Dashboard
         $published = $can('players.view') ? Player::where('is_published', true)->count() : 0;
 
         $needs = collect();
+        if ($can('enquiries.view') && ($newEnquiries = Enquiry::where('status', 'new')->count()) > 0) {
+            $oldest = Enquiry::where('status', 'new')->oldest()->first();
+            $needs->push([
+                'icon' => 'article', 'title' => 'Answer '.$newEnquiries.' new '.str('enquiry')->plural($newEnquiries),
+                'detail' => 'Oldest from '.$oldest->name.', '.$oldest->created_at->diffForHumans(),
+                'pill' => $oldest->created_at->lt(now()->subDays(2)) ? ['Waiting 2+ days', 'red'] : ['New', 'amber'],
+                'url' => EnquiryResource::getUrl('index'),
+            ]);
+        }
         foreach ($awaitingResult as $f) {
             $needs->push([
                 'icon' => 'result', 'title' => "Add the result for {$f->team?->short_name} vs {$f->opponent}",

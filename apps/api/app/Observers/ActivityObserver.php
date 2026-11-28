@@ -3,6 +3,7 @@
 namespace App\Observers;
 
 use App\Models\Activity;
+use App\Models\Enquiry;
 use App\Models\Fixture;
 use App\Models\GalleryPhoto;
 use App\Models\Role;
@@ -70,6 +71,6 @@ class ActivityObserver
     /** @return array<int, class-string<Model>> */
     public static function observedModels(): array
     {
-        return [...RevalidateObserver::observedModels(), User::class, Role::class];
+        return [...RevalidateObserver::observedModels(), User::class, Role::class, Enquiry::class];
     }
 }

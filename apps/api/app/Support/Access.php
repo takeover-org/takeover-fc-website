@@ -41,6 +41,7 @@ class Access
         'videos' => ['Videos', 'Media', ['view', 'create', 'edit', 'delete']],
         'partners' => ['Partners', 'The Club', ['view', 'create', 'edit', 'delete']],
         'pages' => ['Website pages', 'The Club', ['view', 'edit']],
+        'enquiries' => ['Enquiries', 'Administration', ['view', 'edit']],
         'settings' => ['Site settings', 'Administration', ['view', 'edit']],
         'users' => ['Panel users', 'Administration', ['view', 'create', 'edit']],
         'roles' => ['Roles and permissions', 'Administration', ['view', 'create', 'edit', 'delete']],
