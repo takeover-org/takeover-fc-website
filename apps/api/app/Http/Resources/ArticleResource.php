@@ -3,6 +3,7 @@
 namespace App\Http\Resources;
 
 use App\Support\Media;
+use App\Support\RichText;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -20,7 +21,7 @@ class ArticleResource extends JsonResource
             'excerpt' => $this->excerpt,
             'featuredImage' => Media::url($this->featured_image),
             'featuredImageAlt' => $this->featured_image_alt,
-            'body' => $this->body ?? [],
+            'bodyHtml' => RichText::html($this->body_html),
             'tags' => $this->tags ?? [],
             'featured' => (bool) $this->featured,
             'readingTime' => $this->readingTime(),

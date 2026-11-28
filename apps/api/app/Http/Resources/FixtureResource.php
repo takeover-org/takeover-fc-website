@@ -3,6 +3,7 @@
 namespace App\Http\Resources;
 
 use App\Support\Media;
+use App\Support\RichText;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -38,7 +39,7 @@ class FixtureResource extends JsonResource
             'substitutes' => $this->substitutes ?? [],
             'playerOfTheMatch' => $this->player_of_the_match,
             'statistics' => $this->statistics ?? [],
-            'report' => $this->report ?? [],
+            'reportHtml' => RichText::html($this->report_html),
             'photos' => Media::urls($this->photos),
         ];
     }

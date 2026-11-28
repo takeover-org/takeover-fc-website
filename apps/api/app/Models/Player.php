@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 #[Fillable(['slug', 'name', 'alias', 'photo', 'photo_alt', 'position', 'role',
     'team_id', 'number', 'height', 'preferred_foot', 'school', 'nationality',
-    'age_group', 'status', 'bio', 'journey', 'achievements', 'stats', 'quote',
+    'age_group', 'status', 'bio', 'bio_html', 'journey', 'achievements', 'stats', 'quote',
     'gallery', 'is_published', 'sort_order'])]
 class Player extends Model
 {

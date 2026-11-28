@@ -49,7 +49,7 @@ class ContentApiTest extends TestCase
             'nationality' => 'Ugandan',
             'age_group' => 'Under-17',
             'status' => 'active',
-            'bio' => ['One.', 'Two.'],
+            'bio_html' => '<p>One.</p><p>Two.</p><script>alert(1)</script>',
             'achievements' => ['Captain'],
         ]);
 
@@ -62,7 +62,9 @@ class ContentApiTest extends TestCase
                 'team' => 'under-17',      // slug, not a numeric id
                 'ageGroup' => 'Under-17',  // camelCase, as the frontend expects
             ])
-            ->assertJsonCount(2, 'bio');
+            ->assertJsonPath('bioHtml', fn (string $html) => str_contains($html, '<p>Two.</p>')
+                && ! str_contains($html, 'script'))
+            ->assertJsonPath('achievements', ['Captain']);
     }
 
     public function test_unpublished_records_are_never_returned(): void

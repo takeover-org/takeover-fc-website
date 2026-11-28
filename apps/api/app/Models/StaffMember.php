@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
-#[Fillable(['slug', 'name', 'position', 'department', 'photo', 'bio',
+#[Fillable(['slug', 'name', 'position', 'department', 'photo', 'bio', 'bio_html',
     'responsibilities', 'is_published', 'sort_order'])]
 class StaffMember extends Model
 {

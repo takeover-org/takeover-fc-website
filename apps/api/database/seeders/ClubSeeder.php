@@ -8,6 +8,7 @@ use App\Models\Player;
 use App\Models\Setting;
 use App\Models\StaffMember;
 use App\Models\Team;
+use App\Support\LegacyContent;
 use Illuminate\Database\Seeder;
 
 /**
@@ -31,6 +32,11 @@ class ClubSeeder extends Seeder
         $this->seedArticles();
         $this->seedAlbums();
         $this->seedSettings();
+
+        // The seed above is written in the first build's shapes; bring it up
+        // to what the panel edits (HTML text, backend-served images).
+        LegacyContent::upgradeRichText();
+        LegacyContent::importSeedMedia();
     }
 
     private function seedTeams(): void

@@ -2,12 +2,11 @@
 
 namespace App\Filament\Resources\Fixtures\Schemas;
 
+use App\Filament\Forms\ClubFields;
 use Filament\Forms\Components\DateTimePicker;
-use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TagsInput;
-use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Forms\Components\ToggleButtons;
@@ -227,22 +226,11 @@ class FixtureForm
                     ->visible(fn (Get $get) => $get('status') === 'played')
                     ->collapsed()
                     ->schema([
-                        Repeater::make('report')
-                            ->label('Report')
-                            ->helperText('One block per paragraph. Start a block with "## " to make it a subheading.')
-                            ->simple(
-                                Textarea::make('paragraph')->rows(3)->required(),
-                            )
-                            ->defaultItems(0)
-                            ->addActionLabel('Add a paragraph'),
+                        ClubFields::richText('report_html', 'matches')
+                            ->label('Report'),
 
-                        FileUpload::make('photos')
-                            ->multiple()
-                            ->image()
-                            ->reorderable()
-                            ->directory('matches')
-                            ->maxSize(6144)
-                            ->helperText('Match photography. Images are optimised on the website.'),
+                        ClubFields::gallery('photos', 'matches')
+                            ->label('Match photos'),
                     ]),
             ]);
     }

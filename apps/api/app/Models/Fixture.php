@@ -16,7 +16,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 #[Fillable(['slug', 'team_id', 'opponent', 'home', 'kickoff', 'venue',
     'competition', 'status', 'score_takeover', 'score_opponent',
-    'player_of_the_match', 'lineup', 'substitutes', 'statistics', 'report',
+    'player_of_the_match', 'lineup', 'substitutes', 'statistics', 'report', 'report_html',
     'photos', 'is_published'])]
 class Fixture extends Model
 {

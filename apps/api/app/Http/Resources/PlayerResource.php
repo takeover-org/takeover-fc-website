@@ -3,6 +3,7 @@
 namespace App\Http\Resources;
 
 use App\Support\Media;
+use App\Support\RichText;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -31,12 +32,25 @@ class PlayerResource extends JsonResource
             'nationality' => $this->nationality,
             'ageGroup' => $this->age_group,
             'status' => $this->status,
-            'bio' => $this->bio ?? [],
-            'journey' => $this->journey ?? [],
-            'achievements' => $this->achievements ?? [],
-            'stats' => $this->stats ?? null,
-            'quote' => $this->quote ?? null,
+            'bioHtml' => RichText::html($this->bio_html),
+            'journey' => array_values($this->journey ?? []),
+            'achievements' => array_values(array_filter($this->achievements ?? [])),
+            'stats' => self::stats($this->stats),
+            'quote' => filled($this->quote['text'] ?? null)
+                ? ['text' => $this->quote['text'], 'attribution' => $this->quote['attribution'] ?? null]
+                : null,
             'gallery' => Media::urls($this->gallery),
         ];
+    }
+
+    /** Whole numbers only, and nothing for a stat that was left empty. */
+    private static function stats(?array $stats): ?array
+    {
+        $clean = collect($stats ?? [])
+            ->filter(fn ($v) => $v !== null && $v !== '')
+            ->map(fn ($v) => (int) $v)
+            ->all();
+
+        return $clean === [] ? null : $clean;
     }
 }

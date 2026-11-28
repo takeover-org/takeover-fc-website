@@ -3,6 +3,7 @@
 namespace App\Http\Resources;
 
 use App\Support\Media;
+use App\Support\RichText;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -16,7 +17,7 @@ class StaffMemberResource extends JsonResource
             'position' => $this->position,
             'department' => $this->department,
             'photo' => Media::url($this->photo),
-            'bio' => $this->bio,
+            'bioHtml' => RichText::html($this->bio_html),
             'responsibilities' => $this->responsibilities ?? [],
         ];
     }
