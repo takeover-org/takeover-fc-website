@@ -1,7 +1,7 @@
 # Takeover Creatives FC — Build Progress
 
 Last updated: 2026-11-28 | Branch: `main`
-**Both halves are live and connected.**
+**Both halves are live and connected. Enquiry email runs through Resend.**
 
 | | Where | Hosted on |
 |---|---|---|
@@ -19,6 +19,11 @@ save in the panel reaches the live site in about 10 seconds (verified live on
 M5 (premium restyle) shipped on 28 Nov after the drawings were approved:
 design canvas https://claude.ai/artifact/WajAiyiAk4CihsrfHSN9aL.
 
+Website enquiries are stored in the panel and emailed through Resend to
+online@takeovercreatives.com, the club's only inbox for now. Resend reports
+the domain verified and the API key works (checked 28 Nov). **Not yet
+proven end to end:** the owner's test message from /contact.
+
 ---
 
 ## Sessions
@@ -29,7 +34,7 @@ design canvas https://claude.ai/artifact/WajAiyiAk4CihsrfHSN9aL.
 | **2** | 18 Aug | Crest aspect-ratio fix across four components; LAN origins allowed so phone testing works | `c4325aa` |
 | **3** | 22 Aug | Monorepo restructure; Laravel 13 + Filament 5 admin panel; roles; smoke tests | `92bdee7` |
 | **4** | 22 Aug | Content API, media resolver, ClubSeeder, on-demand revalidation, deployment guide | `af3dbbc` |
-| **5** | 28 Nov | First deploy (Hostinger + Vercel). M1 forms with rich editors and uploads + Site settings; M2 custom roles and permissions; M3 editable website pages; M4 site reads the API; one-command backend deploy | `05c0099` → `562d349` |
+| **5** | 28 Nov | First deploy (Hostinger + Vercel). M1 forms with rich editors and uploads + Site settings; M2 custom roles and permissions; M3 editable website pages; M4 site reads the API; one-command backend deploy; M5 restyle, Home screen, activity log; backdoor quarantined on the shared host; staff manual (PDF); enquiries through Resend | `05c0099` → `f09a2e8` |
 
 ---
 
@@ -98,7 +103,27 @@ design canvas https://claude.ai/artifact/WajAiyiAk4CihsrfHSN9aL.
 - **M5 Look.** Filament Vite theme from the crest; top bar (Home, Football,
   News, Media, More) on laptops, bottom tab bar on phones; split sign-in;
   Home screen driven by real data; append-only `activity_log` feeding
-  "Recent changes"; initials avatars drawn locally. 41 tests.
+  "Recent changes"; initials avatars drawn locally.
+- **Enquiries and email.** Contact forms post to `POST /api/v1/enquiries`
+  (CORS: only fc.takeovercreatives.com). Order: validate (consent required,
+  honeypot, 5 per 10 min per IP) → store in `enquiries` → email the club
+  inbox (reply-to the sender) → thank-you to the sender, via Resend
+  (`resend/resend-php`). A mail failure never loses an enquiry; the panel
+  shows "Club email sent" or "Not sent". New **More → Enquiries** screen
+  (read, reply by email, mark handled; never edited or deleted), a Needs-you
+  line on Home, and an `enquiries` permission (Editor: view and edit; Viewer:
+  view). Every club address in Site settings is
+  online@takeovercreatives.com until the club has the others.
+- **Resend.** takeovercreatives.com verified (eu-west-1). DNS at `send` is now
+  one CNAME to `send.forge.rmta.net` (replaced the old MX and SPF records);
+  `resend._domainkey` and `_dmarc` unchanged. Server `.env`: `MAIL_MAILER=resend`,
+  `MAIL_FROM_ADDRESS=online@takeovercreatives.com`, `RESEND_API_KEY` set by
+  the owner (never in chat or git).
+- **Staff manual.** `~/Desktop/Takeover-FC-Admin-Panel-Guide.pdf`, 10 pages
+  with screenshots and the administrator's sign-in details. Written before
+  email existed, so it still calls the contact details placeholders and has no
+  Enquiries section.
+- **Tests:** 49 backend tests.
 
 ### Security, 28 Nov
 An attacker's web file manager ("XSH Dosya Yöneticisi", `sgz-*.php`, 242 KB)
@@ -122,11 +147,14 @@ and always installs; use only the script.
 | 1 | ~~Hostinger PHP version~~ Done: 8.4 for the site. The SSH command line defaults to 8.2, so always call `/opt/alt/php84/usr/bin/php`. | — |
 | 2 | **The two UI documents from Moses never arrived.** Searched the project, Downloads, Desktop, Documents and everything modified under `~/dev` — not on the machine. Offered to search Gmail/Drive; not yet actioned. | John |
 | 3 | **Real squad, staff and fixtures** to be entered through the panel (blocked by #1 above for players). | Club |
-| 4 | **Contact details and social links** are still placeholders in `apps/web/src/content/site.ts` and in the seeded settings. | Club |
+| 4 | **Contact details:** all emails are now online@takeovercreatives.com. The **phone number, address and social links are still placeholders**: edit them in More → Site settings. | Club |
 | 5 | ~~`site.url`~~ Done: `https://fc.takeovercreatives.com`. | — |
 | 7 | **Change the database password** in hPanel (it was shared in chat), then update `DB_PASSWORD` in the server `.env`. | Owner |
 | 8 | **After the backdoor:** run hPanel → Security → Malware Scanner; change the hPanel, FTP/SSH and every WordPress admin password on the account; update plugins and themes on all WordPress sites. Six domains on the account have no DNS (takeovercreativesug.com, justakeover.com, axelusglobal.com, wahtt.institute, humblevesselfoundationandclinic.org, letstalkaboutautism.org points elsewhere). | Owner |
 | 9 | **Vercel previews are SSO-protected** under team `takeover6`, so reviewers outside that team cannot open them. | Owner |
+| 10 | **Send a test enquiry** from https://fc.takeovercreatives.com/contact, then confirm both emails arrived and the panel shows them as sent. | Owner |
+| 11 | **Swap the Resend key** for one with Sending access only, limited to takeovercreatives.com (the current key has full access). Same command as before, then delete the old key in Resend. | Owner |
+| 12 | **Reprint the staff manual** with the new address and an Enquiries section before sending it to the club. | — |
 | 6 | **Privacy policy and terms** need review against Uganda's Data Protection and Privacy Act. Both pages carry a visible notice until then. | Club |
 
 ---
@@ -140,10 +168,11 @@ and always installs; use only the script.
 
 ## Next
 
-1. Optional polish: draw-matched role permission table, record-name titles on
+1. Confirm the first real enquiry end to end (item 10 above).
+2. Optional polish: draw-matched role permission table, record-name titles on
    edit pages, and the list-plus-side-panel layout from the Players drawing.
-2. Contract migration: drop the legacy paragraph columns and `users.role` once
-   M5 ships (they are kept, unread, for rollback).
+3. Contract migration: drop the legacy paragraph columns and `users.role` now
+   that M5 has shipped (they are kept, unread, for rollback).
 
 ---
 
@@ -161,9 +190,14 @@ php artisan migrate --seed
 php artisan serve                                   # localhost:8000/admin
 ```
 
-Seeded admin: `admin@takeoverfc.com` / `password` — change it before any deploy.
+The seeders create no panel user. Create a local one:
+`php artisan tinker --execute="App\Models\User::create(['name'=>'Local Admin','email'=>'local@example.test','password'=>'a-long-local-password','is_active'=>true])->assignRole('Administrator');"`
+
+Locally `MAIL_MAILER=log` is fine: enquiries are stored and the emails are
+written to `storage/logs` instead of being sent. The panel theme needs
+`npm install && npm run build` in `apps/api` once.
 
 ```bash
-cd apps/api && php artisan test        # 15 tests
+cd apps/api && php artisan test        # 49 tests
 cd apps/web && npm run typecheck && npm run lint && npm run build
 ```
